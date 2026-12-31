@@ -55,11 +55,14 @@ public unsafe partial class Mod {
                 if(args.Self!=null && args.Self->ID==newRunId) TestContinue(game!,args.Self);
                 return;
             case "gml_Object_obj_runMenuButton_Create_0":
+                if(creatingControlsReset) { resetCreated=args.Self; return; }
+                if(creatingNormalize) { normalizeCreated=args.Self;normalizeButton=args.Self->ID; return; }
                 if(creatingLoop) { createdLoop=args.Self; return; }
                 if (creatingContinue) createdContinue=args.Self;
                 else if ((makingNewRun || continueButtonId>=0) && newRunId<0) newRunId=args.Self->ID;
                 return;
             case "gml_Object_obj_runMenuButton_Other_11":
+                if(args.Self->ID==normalizeButton) { ToggleNormalize(game!,args.Self); return; }
                 if(args.Self->ID==loopButtonId) { VoteButton(game!,args.Self); return; }
                 if(voting && FieldInt(game!,args.Self,"available")!=0) {
                     if(onlineVote) coopLobby.SendJoin(new(steamClient?"loopVote":"loopEnd",voteNotch,loop+1,Choice:0));

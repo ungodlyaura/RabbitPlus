@@ -40,9 +40,10 @@ public unsafe partial class Mod {
         g.ExecuteScript("scr_runmenu_main_classic",button,button,[]);
     }
     private void InitContinue(IRNSReloaded g) {
-        if ((!settings.Continue && !settings.Endless) || advanceHook==null) return;
         if(!g.addScriptHook("scr_runmenu_make_button",MakeTitleButton,out titleButtonHook))
             JoinLog("native menu buttons unavailable");
+        if(normalizeReady) g.addScriptHook("scr_runmenu_keyconfig_setup",SetupControls,out controlsHook);
+        if ((!settings.Continue && !settings.Endless) || advanceHook==null) return;
         foreach(var name in new[]{"trdr_floofball","trdr_floofball_rainbow","trdr_floofball_spell"})
             Watch(g,name,RestoreFloof);
         g.addScriptHook("scr_difficulty",RunDifficulty,out difficultyHook);
@@ -69,6 +70,9 @@ public unsafe partial class Mod {
     }
 
     private RValue* MakeTitleButton(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
+        if(buildingControls && n==9 && a[0]->Type==RValueType.String &&
+            gameRef?.TryGetTarget(out var controlsGame)==true && controlsGame!.GetString(a[0])=="reset_controls")
+            return MakeControlsButtons(controlsGame,s,o,r,n,a);
         if(addLoopButton && voting && n==9 && gameRef?.TryGetTarget(out var runtime)==true) {
             addLoopButton=false;
             var native=runtime!;

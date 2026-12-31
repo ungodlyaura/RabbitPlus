@@ -10,3 +10,5 @@ releases/
 artwork/
 *.code-workspace
 __pycache__/
+
+reports/

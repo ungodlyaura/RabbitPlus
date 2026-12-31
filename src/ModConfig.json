@@ -2,7 +2,7 @@
   "ModId": "rabbitsteel.plus",
   "ModName": "Rabbit+",
   "ModAuthor": "Rabbit+",
-  "ModVersion": "0.10.5",
+  "ModVersion": "0.10.6",
   "ModDescription": "Expanded Steam parties, teammate transparency, Endless mode, shared chest picks, support statistics, shop refresh, upgrade freeze, chest rerolls, experimental Continue Run, spectator joins and reconnects in matching Steam lobbies.",
   "ModDll": "RabbitPlus.dll",
   "ModIcon": "",

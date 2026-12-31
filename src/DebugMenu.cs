@@ -15,7 +15,7 @@ public unsafe partial class Mod {
         if(row==DebugRow.Stage) return debugRoute?.Hall??-1;
         if(row==DebugRow.Room) return debugRoute?.Position??-1;
         if(row is >=DebugRow.Primary and <=DebugRow.Defensive &&
-           ReadOfferRow(g,runInventory,7) is { Length:4 } skills) return (int)skills[row-DebugRow.Primary];
+           ReadOfferRow(g,runInventory,PartyLayout.Current.Weapon(0)) is { Length:4 } skills) return (int)skills[row-DebugRow.Primary];
         return -1;
     }
     private void DebugSelect(IRNSReloaded g) {
@@ -114,7 +114,7 @@ public unsafe partial class Mod {
             Call("draw_text_transformed",left+x*scale,top+y*scale,value,factor,factor,0.0);
         }
         string Key(int i)=>"["+PanelKey(debugKeys[i])+"]";
-        var skills=ReadOfferRow(g,runInventory,7);
+        var skills=ReadOfferRow(g,runInventory,PartyLayout.Current.Weapon(0));
         var data=g.FindGlobalValue("itemData");
         try {
             Call("draw_set_halign",0.0);Call("draw_set_valign",0.0);

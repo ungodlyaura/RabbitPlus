@@ -97,6 +97,9 @@ public unsafe partial class Mod {
             (0x14b863d,7,3+width),(0x14b8872,11,3+2*width),(0x14b8aaa,15,3+3*width),
             // Animation of the four equipped skill slots.
             (0x14bc47c,7,3+width),
+            // Defeat and victory share the same equipment summary constructor.
+            (0x26423eb,7,3+width),(0x264330d,11,3+2*width),(0x2643648,11,3+2*width),
+            (0x264456b,15,3+3*width),(0x26448aa,15,3+3*width),
             // Gem comparison tooltip reads the equipped skill before purchase.
             (0x13221a1,7,3+width),
             // Weapon lookup when applying and clearing a gem.

@@ -4,11 +4,13 @@ In Reloaded-II, select Rabbit+ and open Configure Mod. Toggle shop refresh, upgr
 
 [Download Rabbit+](https://github.com/ungodlyaura/RabbitPlus/releases/latest) · [Installation](#install)
 
-## Version 0.10.5
+## Version 0.10.6
 
 A second Steam connection can reuse a previous client slot. Rabbit+ now retires the old heartbeat on native disconnect, refreshes lobby admission and waits for a fresh handshake. Everyone should update together.
 
-Press **;** or **F10** to open Rabbit+ settings in game. Use the key shown beside **Normalize input** to save the setting. Turn it on before joining with your first device. Already seated local players stay separate.
+Open **Options → Keybinds** and select **Normalize Input** beside **Reset Controllers**. This setting saves immediately. Enable it before joining with your first device. Already seated local players stay separate. The **;** and **F10** shortcuts open only the DPS panel.
+
+The result screen reads equipment from the expanded party inventory on both defeat and victory. The Discord activity image now has a red plus.
 
 ### Discord Rich Presence
 
@@ -178,7 +180,7 @@ Support numbers are estimates. Ally bonuses use attack creation time and enemy v
 
 ## Late join and reconnect (experimental)
 
-All players need Rabbit+ 0.10.5 and matching gameplay settings. Use a Friends Only Steam lobby with an open slot. Late join is enabled by default. Disable **Late join and reconnect** on every device to use normal lobby admission.
+All players need Rabbit+ 0.10.6 and matching gameplay settings. Use a Friends Only Steam lobby with an open slot. Late join is enabled by default. Disable **Late join and reconnect** on every device to use normal lobby admission.
 
 Joining in a shop transfers the host’s room layout. The host sends the shop stock to the new client after room entry. Character spawning waits until the host closes the shop menu.
 
@@ -206,7 +208,7 @@ In solo play, select the **Reroll** tile with the normal loot controls. You can 
 
 ## Steam co-op
 
-All players need version 0.10.5 enabled with matching gameplay switches and the same Rabbit & Steel game version. One player hosts a **Friends Only** lobby. The host applies refresh and freeze requests. Refresh costs the player who pressed it 15 gold. Each player refreshes their own stock and carries their own frozen upgrade.
+All players need version 0.10.6 enabled with matching gameplay switches and the same Rabbit & Steel game version. One player hosts a **Friends Only** lobby. The host applies refresh and freeze requests. Refresh costs the player who pressed it 15 gold. Each player refreshes their own stock and carries their own frozen upgrade.
 
 At a chest, each player picks an item or **Reroll**. The game resolves contests and awards the first round of items. Everyone can view the alternate items. Players who picked **Reroll** can claim them. Shared picks are enabled by default. Disable shared picks to use the native contest rolls.
 

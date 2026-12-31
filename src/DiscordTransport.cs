@@ -21,7 +21,7 @@ internal sealed class DiscordTransport {
     internal static string Activity(string details,string state,bool github,ulong lobby,ulong owner,int count,int capacity) {
         var activity=new Dictionary<string,object> {
             ["details"]=details,["state"]=state,["type"]=0,
-            ["assets"]=new {large_image="https://cdn.discordapp.com/app-icons/1588248306478485517/ab0931735f8b191616087688260de85f.png?size=512",large_text="Rabbit+"}
+            ["assets"]=new {large_image="https://raw.githubusercontent.com/ungodlyaura/RabbitPlus/main/artwork/discord-red.png",large_text="Rabbit+"}
         };
         if(github) activity["details_url"]=Repository;
         if(github && (lobby==0 || owner==0 || count>=capacity)) activity["buttons"]=new[]{new {label="Rabbit+ on GitHub",url=Repository}};

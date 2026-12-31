@@ -7,7 +7,7 @@ public unsafe partial class Mod {
     private bool previewMenu;
     private RValue textEntryAsset;
     private readonly Dictionary<string,RValue> menuText=[];
-    private readonly int[] panelKeys=[49,50,51,52,53,54,55,56,57];
+    private readonly int[] panelKeys=[49,50,51,52,53,54,55,56];
     private static readonly int[] fightLengths=[5,10,15,20,30,45,60,90,120,180,240,300];
     private string closeKey=";";
     private long nextPanelRefresh;
@@ -45,12 +45,6 @@ public unsafe partial class Mod {
         } else {
             var prior=previewOptions;
             bool enabled=previewEnabled;
-            if(Press(panelKeys[8]) && normalizeReady) {
-                settings.NormalizeInput=!settings.NormalizeInput;
-                inputChoice.Reset();
-                settings.Save();
-                JoinLog($"normalize keyboard/controller enabled={settings.NormalizeInput}");
-            }
             if(Press(panelKeys[0])) previewEnabled=!previewEnabled;
             if(Press(panelKeys[1])) previewOptions=previewOptions with {Targets=Math.Max(1,previewOptions.Targets-1)};
             if(Press(panelKeys[2])) previewOptions=previewOptions with {Targets=Math.Min(8,previewOptions.Targets+1)};
@@ -89,7 +83,7 @@ public unsafe partial class Mod {
         double height=Call("display_get_gui_height")?.ToDouble()??1080;
         if(width<=0 || height<=0) return;
         double scale=Math.Min(width/1600,height/900);
-        double left=(width-610*scale)/2,top=(height-660*scale)/2;
+        double left=(width-610*scale)/2,top=(height-607*scale)/2;
         var color=Call("draw_get_color");var alpha=Call("draw_get_alpha");
         var font=Call("draw_get_font");var align=Call("draw_get_halign");var vertical=Call("draw_get_valign");
         if(color==null || alpha==null || font==null || align==null || vertical==null) return;
@@ -116,23 +110,23 @@ public unsafe partial class Mod {
                 Text(banner,19,11,29,player<0?gold:0x9090FF,572);
                 return;
             }
-            Box(0,0,610,660,0x281A17); Box(4,4,602,652,0x816854,true);
+            Box(0,0,610,607,0x281A17); Box(4,4,602,599,0x816854,true);
             Box(24,66,562,1,0x816854);
-            Text("Rabbit+ settings",28,18,34,gold,365);
+            Text("Damage preview",28,18,34,gold,365);
             Text($"[{closeKey}] Close",463,25,21,dim,118);
-            string[] labels=["Show DPS","Targets","Use Defensive","Fight length","Receive ally buffs","Show assist DPS","Normalize input"];
-            string[] values=[previewEnabled?"On":"Off",previewOptions.Targets.ToString(),previewOptions.Defensive?"Yes":"No",previewOptions.Seconds+"s",previewOptions.Allies?"On":"Off",previewOptions.Outgoing?"On":"Off",!normalizeReady?"N/A":settings.NormalizeInput?"On":"Off"];
+            string[] labels=["Show DPS","Targets","Use Defensive","Fight length","Receive ally buffs","Show assist DPS"];
+            string[] values=[previewEnabled?"On":"Off",previewOptions.Targets.ToString(),previewOptions.Defensive?"Yes":"No",previewOptions.Seconds+"s",previewOptions.Allies?"On":"Off",previewOptions.Outgoing?"On":"Off"];
             for(int j=0;j<labels.Length;j++) {
                 int y=82+j*49;
                 Box(24,y,562,43,0x402E29);
                 Text(labels[j],38,y+7,26,white,265);
                 Text(values[j],331,y+7,26,green,75);
-                int button=j switch {0=>0,1=>1,2=>3,3=>4,4=>6,5=>7,_=>8};
+                int button=j switch {0=>0,1=>1,2=>3,3=>4,4=>6,_=>7};
                 string key=j is 1 or 3?$"[{PanelKey(panelKeys[button])}] -   [{PanelKey(panelKeys[button+1])}] +":$"[{PanelKey(panelKeys[button])}] Toggle";
                 Text(key,430,y+10,21,gold,144);
             }
-            Text("Suggested rotation",28,447,27,gold,410);
-            for(int j=0;j<guidance.Length && j<4;j++) Text(guidance[j],29,494+35*j,24,white,551);
+            Text("Suggested rotation",28,398,27,gold,410);
+            for(int j=0;j<guidance.Length && j<4;j++) Text(guidance[j],29,445+35*j,24,white,551);
         } finally {
             Call("draw_set_color",color.Value);Call("draw_set_alpha",alpha.Value);
             Call("draw_set_font",font.Value);Call("draw_set_halign",align.Value);Call("draw_set_valign",vertical.Value);
