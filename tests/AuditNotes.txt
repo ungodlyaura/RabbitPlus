@@ -1,0 +1,419 @@
+it_raven_grimoire X refreshes Curse ×1.1
+it_blackwing_staff P refreshes Curse ×1.1
+it_curse_talon S refreshes Curse ×1.1
+it_darkmagic_blade Periodic area strike plus Curse ×1.1
+it_witchs_cloak S stat plus A bonus to damaging debuffs
+it_crowfeather_hairpin X stat and roll X reset on modeled debuff
+it_redblack_ribbon Global stat and roll D reset on modeled debuff
+it_opal_necklace D refreshes Curse ×1.1
+it_sleeping_greatbow Periodic single strike
+it_crescentmoon_dagger S adds strike when CD ready
+it_lullaby_harp Periodic D reset, also assists allies
+it_nightstar_grimoire Periodic all-target strike
+it_moon_pendant X adds area strike when ready
+it_pajama_hat D and loot CDs −A
+it_stuffed_rabbit X stat, X grants invulnerability after initial CD
+it_nightingale_gown Periodic tier-4 X charge
+it_eternity_flute Periodic party Haste
+it_timewarp_wand S rolls Haste
+it_chrome_shield D grants Haste
+it_clockwork_tome X rolls Haste
+it_haste_boots Set positive GCDs to A
+it_timemage_cap Positive CDs ≤A become B
+it_starry_cloak D CD set to A
+it_gemini_necklace X or D rolls reset of that button
+it_hawkfeather_fan Positive X CD −A
+it_windbite_dagger S GCD set to A and S penalty from stat or −B
+it_pidgeon_bow Periodic single strike
+it_shinsoku_katana P rolls to replace active GCD with A
+it_eaglewing_charm Add A flat per ability hit
+it_sparrow_feather P or S adds all-target strike
+it_winged_cap No damage from speed
+it_thiefs_coat X grants Vanish when ready
+it_vampiric_dagger S refreshes Bleed
+it_bloody_bandage D refreshes Bleed
+it_leech_staff P refreshes Bleed
+it_bloodhound_greatsword Periodic strike and Bleed
+it_reaper_cloak D adds A hits assuming favorable facing
+it_bloodflower_brooch Every cast adds A hits against up to B targets
+it_wolf_hood P adds strike when ready assuming favorable facing
+it_blood_vial Sap per hit during opening duration
+it_black_wakizashi P rolls A extra blows
+it_throwing_dagger Periodic shot, X resets timer
+it_assassins_knife S rolls A extra blows
+it_ninjutsu_scroll X rolls A extra blows
+it_shadow_bracelet Add A flat per hit for multi-hit sources
+it_ninja_robe Successful proc grants Vanish
+it_kunoichi_hood Abilities add A and loot adds B per hit
+it_shinobi_tabi Periodic Vanish and X reset after initial CD
+it_dragonhead_spear P stat, P CD +B
+it_granite_greatsword Periodic area strike
+it_greysteel_shield No direct damage from protection
+it_stonebreaker_staff X CD +A plus X stat
+it_tough_gauntlet Global stat, positive GCDs +B
+it_rockdragon_mail D grants ×1.4 while active
+it_obsidian_hairpin X stat and roll X reset on invulnerability
+it_iron_grieves Standing still grants invulnerability and resets D after CD
+it_volcano_spear P applies Burn
+it_reddragon_blade S applies Burn
+it_flame_bow Periodic shot with Burn
+it_meteor_staff X applies Burn
+it_phoenix_charm No death simulated
+it_firescale_corset CDs −A until manual D
+it_demon_horns Damage ×(1+A) until manual D
+it_flamewalker_boots GCDs −A until manual D
+it_diamond_shield No direct damage from shielding
+it_peridot_rapier S stat and invulnerability when ready
+it_garnet_staff X stat and invulnerability on X
+it_sapphire_violin Periodic Elegy after initial CD, breakage omitted
+it_emerald_chestplate No incoming hits
+it_amethyst_bracelet Power ×(1+A), breakage omitted
+it_topaz_charm No future gold modeled
+it_ruby_circlet X bonus A, breakage omitted
+it_brightstorm_spear Each P hit rolls all-target strike
+it_bolt_staff X adds all-target strike
+it_lightning_bow Periodic shot, proc success resets it
+it_darkstorm_knife Each S hit rolls all-target strike
+it_darkcloud_necklace Loot damage stat
+it_crown_of_storms Proc success adds all-target strike
+it_thunderclap_gloves Each ability rolls all-target strike
+it_storm_petticoat Invulnerability adds all-target strike
+it_holy_greatsword Periodic strike then Smite
+it_sacred_bow Periodic shot, supported buff gains reset timer
+it_purification_rod P grants Elegy when ready
+it_ornamental_bell Periodic party Smite
+it_shrinemaidens_kosode Add A bonus during a counted buff
+it_redwhite_ribbon Global stat and multiply compiled durations by 1+A, including some debuffs
+it_divine_mirror Every A abilities add all-target strike
+it_golden_chime Every A D uses grant Elegy
+it_book_of_cheats Missing chaotic X outcomes
+it_golden_katana P or S rolls multi-hit area strike
+it_glittering_trumpet Periodic Lucky
+it_royal_staff X bonus A × floor(gold/B)
+it_ballroom_gown Luck stat
+it_silver_coin Pickup gold only feeds later snapshots
+it_queens_crown Luck +10 points at A gold, another 20 at B
+it_mimick_rabbitfoot Luck stat
+it_butterfly_ocarina No healing credit
+it_fairy_spear P stat, movement ignored
+it_moss_shield D resets D when ready
+it_floral_bow Periodic shot assuming stationary
+it_blue_rose No future healing or experience
+it_sunflower_crown No graze or HP credit
+it_midsummer_dress No HP or speed credit
+it_grasswoven_bracelet No extra hit probability from size
+it_snakefang_dagger S refreshes Poison
+it_ivy_staff P refreshes Poison
+it_deathcap_tome X refreshes Poison
+it_spiderbite_bow Periodic shot plus Poison
+it_compound_gloves Each ability hit rolls Decay
+it_poisonfrog_charm Opening Poison
+it_venom_hood Abilities +A per hit and tick or Bleed strength +B
+it_chemists_coat D refreshes Poison
+it_seashell_shield Resample D CD between A and B
+it_necronomicon X resets and charges X when ready
+it_tidal_greatsword Periodic area strike on longest other CD
+it_occult_dagger S stat, S CD +B
+it_mermaid_scale CDs −A, positive cooldowns start at B
+it_hydrous_blob S adds strike after initial CD
+it_abyss_artifact D grants Super after delay A
+it_lost_pendant Proc success applies Decay
+it_sawtooth_cleaver P stat, radius loss ignored
+it_ravens_dagger S stat, radius loss ignored
+it_killing_note X stat, radius loss ignored
+it_blacksteel_buckler D CD −B and Counter ×1.5
+it_nightguard_gloves Highest base damage button gets bonus A
+it_snipers_eyeglasses Global bonus A assuming distance
+it_darkmage_charm X bonus B immediately, setup time omitted
+it_firststrike_bracelet S grants ×3 next attack when ready
+it_obsidian_rod X power = A × total CD seconds capped at B
+it_darkglass_spear P power = A × X CD seconds − S base, clamped to 0…B
+it_timespace_dagger S power = A × combined X and D CD seconds capped at B
+it_quartz_shield D CD +A, other positive CDs −B
+it_pocketwatch Positive GCD ≤A grants bonus B
+it_nova_crown X CD set to A, periodically reset and charge X
+it_blackhole_charm Cooldown use ≥A adds 1 + floor((CD−A)/B) strikes capped at C
+it_twinstar_earrings P and S GCD set to A plus slot stats
+it_kyou_no_omikuji Global stat and disable chance procs
+it_youkai_bracelet Add A per hit until first proc, debuff bonus omitted
+it_oni_staff X stat, proc success sets X timer to B
+it_kappa_shield D CD −A and reset protection
+it_usagi_kamen Missing random buff
+it_red_tanzaku Missing miracles
+it_vega_spear P stat, P CD +B, proc success resets P
+it_altair_dagger S rolls area strike, +A per consecutive success capped at B
+it_ghost_spear P power A per hit plus Ghostflame
+it_phantom_dagger S power A per hit plus Ghostflame
+it_cursed_candlestaff X power A per hit plus Ghostflame
+it_smoke_shield D grants Ghost when ready after B, S preserves stealth
+it_haunted_gloves Base hit ≤A replaced by B after bonuses
+it_old_bonnet Single-hit power replaced by A
+it_maid_outfit Invulnerability applies Ghostflame
+it_calling_bell Periodic Ghostflame
+it_grandmaster_spear P stat, X CD +B
+it_teacher_knife S stat, P CD +B
+it_tactician_rod X stat, S CD +B
+it_spiked_shield Erasing ability adds area strike, loot erasures omitted
+it_battlemaiden_armor D resets cooldowns below A remaining
+it_gladiator_helmet Sources with CD gain bonus A
+it_lancer_gauntlets Global stat, P and S CD +B
+it_lion_charm Cooldown activation adds strike
+it_bluebolt_staff P refreshes Spark
+it_lapis_sword S refreshes Spark
+it_shockwave_tome X refreshes Spark
+it_battery_shield Every A counted hits reset D, ticks omitted
+it_raiju_crown Every A counted hits apply Spark, ticks omitted
+it_staticshock_earrings Every A counted hits add strike, ticks omitted
+it_stormdance_gown Every A counted hits grant invulnerability, ticks omitted
+it_blackbolt_ribbon Every A counted hits add strike, ticks omitted
+it_crane_katana No movement, no Flow-P
+it_falconfeather_dagger No movement, no Flow-S
+it_tornado_staff No movement, no Flow-X
+it_cloud_guard No movement invulnerability
+it_hermes_bow Periodic shot, movement reset omitted
+it_talon_charm No movement strikes
+it_tiny_wings Speed only
+it_feathered_overcoat D disabled, shield loss omitted
+it_sandpriestess_spear P rolls Flash-S
+it_flamedancer_dagger S rolls Flash-P
+it_whiteflame_staff Every A X uses grant Flash-P
+it_sacred_shield Every A D uses grant Flash-X
+it_marble_clasp Every A abilities grant Flash-S
+it_sun_pendant Every A abilities reset X and grant Flash-X
+it_tiny_hourglass Periodic strike × activation number, no crit
+it_desert_earrings Missing random buff chain
+it_giant_stone_club P stat and GCD +B
+it_ruins_sword S stat and GCD +B
+it_mountain_staff X stat and GCD +B
+it_boulder_shield No damage from shield
+it_golems_claymore Periodic area strike, shield ignored
+it_stoneplate_armor +20% damage until end under no-hit assumption
+it_sacredstone_charm Positive GCD ≥A grants bonus B
+it_clay_rabbit Stationary Stillness ×1.3 through fight
+it_waterfall_polearm P grants Flow-P when ready
+it_vorpal_dao S grants Flow-S when ready, tests repeated S
+it_jade_staff X grants Stillness ×1.3 through fight
+it_reflection_shield Erasing ability grants Counter ×1.5
+it_butterfly_hairpin Missing random buff
+it_watermage_pendant Periodic Flow-X while stationary
+it_raindrop_earrings Periodic X reset window while stationary
+it_aquamarine_bracelet Missing periodic random buff
+it_glacier_spear P applies Freeze
+it_frost_dagger S applies Freeze
+it_frozen_staff X applies Freeze
+it_coldsteel_shield D adds multi-hit area strike and Freeze
+it_polar_coat Invulnerability applies Deep Freeze
+it_icicle_earrings Proc success applies Deep Freeze
+it_winter_hat Each hit with positive GCD ≤A applies Freeze
+it_snow_boots Freeze every second after A
+it_spear_of_remorse Attack grants Flash-P when ready, D sets timer to A
+it_memory_greatsword Periodic area strike, S sets timer to A
+it_staff_of_sorrow Attack resets X and grants Flash-X when ready, P sets timer to A
+it_shield_of_smiles Missing random buff
+it_lonesome_pendant CDs ≥A become B
+it_spark_of_determination Each ability rolls reset of longest remaining timer
+it_crown_of_love Activation at longest CD adds area strike
+it_comforting_coat D adds one hit per non-potion source with CD
+it_righthand_cast Global stat and block manual P
+it_lefthand_cast Global stat and block manual S
+it_hexed_blindfold GCD −A and block manual X
+it_angels_halo Global stat and block manual D
+it_unsacred_pendant Global stat and disallow consecutive same button
+it_whitewing_bracelet First damaging button adds A per hit for fight
+it_darkcrystal_rose No HP, healing or future experience credit
+it_dark_wings CDs −A until consecutive same button
+it_giant_paintbrush P applies Paint
+it_sewing_sword S applies Paint
+it_sketchbook X applies Paint
+it_palette_shield D adds strike and Paint
+it_handmade_charm Periodic strike only, random debuff omitted
+it_painters_beret Global stat only, expiry explosion omitted
+it_artist_smock Missing expiry strike and debuff copy
+it_colorful_earrings Proc success adds strike, random debuff omitted
+it_sun_sword Periodic strike, alternate P and S timer cuts using A. Transformed damage omitted
+it_night_sword Periodic multi-hit strike, alternate S and P timer cuts using B. Transformed damage omitted
+it_wind_spear Alternate every A casts between P cutting X by B and X adding 150
+it_rain_spear Alternate every A casts between X adding strike and P cutting X by B or 2s
+it_heavens_codex X ×1.2 and reset, then Hell after A actions. Later phases use fixed 3 and 8 actions
+it_hells_codex Block X and add 30 per hit, then Heaven after A actions. Later phases use fixed 8 and 3 actions
+it_robe_of_light Light luck stat, D switches to Dark with −200 ms GCD and blocked procs
+it_robe_of_dark Dark GCD −A and blocked procs, D switches to Light adding 15 luck points
+it_hooked_staff X forced crit with counted buff
+it_springloaded_scythe P forced crit after another button
+it_hidden_blade S forced crit after another button
+it_sharpedged_shield Crit stat and D triggers B guaranteed crit hits
+it_pointed_ring Crit damage stat
+it_crown_of_swords Strike each A expected crit activations, fractional progress retained
+it_bladed_cloak Crit damage stat
+it_greatsword_pendant Crit damage stat and force loot crits
+it_rusted_greatsword Periodic area strike and Wavestrike
+it_sand_shovel S grants ally-only Flash-CHR when ready
+it_saltwater_staff X grants ally-only Flash-CHR
+it_large_umbrella D grants ally-only Wavestrike when ready
+it_onepiece_swimsuit Proc success grants ally-only Flash-CHR
+it_straw_hat Add 30 luck points with supported buff
+it_large_anchor P grants Wavestrike when ready
+it_beach_sandals No movement, no ally grant
+it_strongmans_bar P directly after S adds area strike
+it_spinning_chakram Every A abilities add B hits
+it_ribboned_staff X directly after S adds area strike
+it_trick_shield D directly after S adds area strike
+it_rosered_leotard D grants Quickdraw
+it_jesters_hat Zero-power ability adds area strike
+it_rainbow_cape Copies last other loot if cape is final kit entry
+it_performers_shoes Every A abilities grant Quickdraw
+it_iron_pickaxe Each P hit rolls strike if ready
+it_dynamite_staff X adds strike after initial CD
+it_fossil_dagger S adds strike when ready
+it_drill_shield D adds strike after initial CD
+it_canary_charm Damage ×(1 + min(C,A+B × elapsed full CDs))
+it_pyrite_earrings Bonus A+B × damaging loot count
+it_cavers_cloak Invulnerability cuts running CDs by A
+it_miners_headlamp Periodically cut other CDs by A after initial CD
+it_tiny_fork P ×(1+A) in odd CD intervals
+it_stirring_spoon S ×(1+A) in even CD intervals, starting active
+it_fanciful_book X stat, spent loot bonus omitted
+it_apple_plate D CD −A, spent loot reductions omitted
+it_vanilla_wafers No healing or future gold credit
+it_caramel_tea Opening Elegy, remaining fights unknown
+it_strawberry_cake Bonus B × C, assumes full charges
+it_sweet_taffy Opening strike, no crit, remaining fights unknown
+pt_special X damage stat
+pt_secondary S damage stat
+pt_primary P damage stat
+pt_luck Luck stat
+pt_time X and D CDs −A
+pt_haste Positive GCDs ×(1−A)
+pt_fire One strike after CD
+pt_night One all-target strike after CD
+pt_experiment Disable crits. Other variance already omitted
+pt_charspeed Speed only
+pt_regen Healing only
+pt_gold No future gold credit
+pt_shield Invulnerability duration only
+pt_evade No incoming hits
+pt_range No hit probability adjustment
+pt_maxhp HP only
+mv_ancient_0_opal X CD −A per P
+mv_ancient_0_ruby Hits A times after another button
+mv_ancient_1_ruby Tier-2 S on invulnerability
+mv_ancient_1_sapphire Partial stock recharge approximated as one
+mv_ancient_2_opal Add B × base power per previous use up to C
+mv_ancient_2_sapphire Only after S
+mv_ancient_2_garnet Random ally buff omitted
+mv_ancient_3_opal Other CDs −A
+mv_ancient_3_emerald X inherits invulnerability and erasure
+mv_assassin_0_emerald Preserves Vanish and charges on supported ability buffs
+mv_assassin_0_ruby Tier-2 P on D
+mv_assassin_1_emerald +A per hit, incoming reaction omitted
+mv_assassin_1_opal Bonus when cooldown fires, reset D near expiry
+mv_assassin_1_sapphire Trigger every C hits
+mv_assassin_1_garnet Also resets D
+mv_assassin_2_emerald Backstab included, preserves stealth
+mv_assassin_3_opal Copies X base damage
+mv_bruiser_0_opal Charged GCD becomes B
+mv_bruiser_0_garnet Reset only when charged
+mv_bruiser_1_opal Other CDs −B
+mv_bruiser_1_emerald Positive skill GCDs set to A
+mv_bruiser_2_emerald ×1.2 and 800 ms GCD
+mv_dancer_0_opal Also tier-2 X
+mv_dancer_0_garnet Roll one extra hit
+mv_dancer_1_opal Charged S resets X
+mv_dancer_1_garnet Charged S rolls D reset
+mv_dancer_1_sapphire Roll C extra hits
+mv_dancer_1_ruby One extra hit per counted buff up to C
+mv_dancer_2_sapphire Start empty, P/S proc grants A…B stock
+mv_defender_0_opal X grants tier-4 P
+mv_defender_0_ruby No X progress
+mv_defender_0_emerald Extra D-field X progress
+mv_defender_1_opal Half X base damage
+mv_defender_1_ruby X counter +B, own use gate omitted
+mv_defender_1_sapphire X counter +A
+mv_defender_1_garnet Charged proc restores and tier-2 charges X
+mv_defender_2_sapphire Trigger every B other actions
+mv_defender_2_garnet Roll to refund a use
+mv_defender_3_sapphire X counter +B
+mv_defender_3_opal X counter +B
+mv_defender_3_ruby X counter +B
+mv_defender_3_garnet Restore B X uses and grant C charges
+mv_druid_0_sapphire Also fires on other abilities
+mv_druid_0_opal X CD −A
+mv_druid_0_garnet Two extra-hit rolls
+mv_druid_0_emerald Assumes distant target
+mv_druid_1_ruby One ball, only credit if B delay fits
+mv_druid_2_ruby Only credit if B delay fits
+mv_druid_3_opal Gain use after A cooldown actions
+mv_druid_3_sapphire Gain use after A hits
+mv_druid_3_garnet Roll stock on other abilities
+mv_druid_3_ruby A × base P every B while stationary
+mv_druid_3_emerald No incoming hits
+mv_gunner_1 Reload after A shots from P
+mv_gunner_1_garnet Expected bonus per P hit
+mv_gunner_1_emerald Magazine +C
+mv_gunner_1_ruby P GCD +A and double power
+mv_gunner_1_sapphire P GCD set to A and power +B
+mv_gunner_0_garnet B hits solo, up to C targets otherwise
+mv_gunner_3_emerald Bonus on X
+mv_gunner_3_sapphire Double X power before stat penalty
+mv_gunner_3_ruby X CD +B and reset protection
+mv_hammer_0_opal Other CDs −A
+mv_hammer_0_sapphire Bonus on other abilities or periodic loot
+mv_hammer_0_garnet Proc tier-2 all buttons
+mv_hammer_2_sapphire Copies S damage per hit
+mv_hammer_2_opal Reset cooldowns after B consecutive X
+mv_hammer_2_ruby Multiply by and consume stored uses
+mv_hammer_2_garnet Proc restores and charges X
+mv_hammer_2_emerald GCDs above A set to B
+mv_hammer_3_ruby Copies P instead of S
+mv_hblade_0_garnet Bonus P every A abilities
+mv_hblade_1_garnet Own use generation omitted
+mv_hblade_2_opal Consume all uses and multiply by stock
+mv_hblade_2_ruby Stationary reset omitted
+mv_hblade_3_opal Copies X base damage
+mv_hblade_3_emerald All abilities +A
+mv_hammer_3_emerald All abilities +A
+mv_dancer_3_emerald All abilities +A
+mv_wizard_3_emerald All abilities +A
+mv_pyro_0_emerald Trigger on S
+mv_pyro_1_opal Other CDs −B
+mv_pyro_1_sapphire Roll B extra hits
+mv_pyro_1_garnet Also roll P reset and tier-4 charge, CDs +A
+mv_pyro_1_emerald Every B casts ×1.2 and CDs −2s
+mv_pyro_2_garnet Charged hit rolls double
+mv_pyro_3_opal Also reset and tier-2 charge X
+mv_pyro_3_sapphire P preserves stealth
+mv_pyro_3_garnet Attacks roll D reset
+mv_shadow_0_sapphire Extra hit on S
+mv_shadow_0_ruby Tier-4 P on invulnerability
+mv_shadow_0_opal Reset CDs below B remaining
+mv_shadow_0_garnet Expected bonus per ability hit
+mv_shadow_0_emerald Every B casts hit C times and use D-field GCD
+mv_shadow_1_sapphire Other buttons charge S
+mv_shadow_1_ruby Double assuming leap
+mv_shadow_1_emerald +B per repeat up to C
+mv_shadow_1_garnet Independent X and D resets with tier-2 charge
+mv_shadow_3_ruby Bonus explosion on invulnerability
+mv_sniper_1_sapphire A bonus hits on debuffs
+mv_sniper_1_opal Debuff factor +A
+mv_sniper_1_emerald Fully restore and charge X on expiry
+mv_sniper_1_ruby Only after different button
+mv_sniper_2_opal Other CDs −C
+mv_sniper_2_emerald Multiply by and consume stock
+mv_sniper_3_garnet Also tier-2 S
+mv_sniper_0_garnet Random buff omitted
+mv_spsword_0_ruby Up to A hits, spend B, charge S if ≤C left
+mv_spsword_0_opal Up to A hits consuming B Darkspell
+mv_spsword_0_emerald Preserve Darkspell
+mv_spsword_1_sapphire C extra hits below D threshold
+mv_spsword_1_opal Bonus on modeled debuff
+mv_spsword_1_ruby Multiply by C at or below D, no consumption
+mv_spsword_1_garnet Reset threshold omitted
+mv_spsword_2_emerald Requires exactly A Darkspell
+mv_spsword_2_garnet Proc restores and charges X
+mv_spsword_2_ruby Multiply by all Darkspell and consume it
+mv_spsword_2_opal Up to B hits consuming C Darkspell
+mv_spsword_3_garnet ×1.2, random buff omitted
+mv_wizard_0_garnet D grants Flow-P
+mv_wizard_0_opal Other CDs −A
+mv_wizard_1_sapphire Extra strike per other button
+mv_wizard_2_opal CDs −A

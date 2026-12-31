@@ -1,0 +1,12 @@
+src/bin/
+src/obj/
+vendor/
+dist/
+
+tests/bin/
+tests/obj/
+
+releases/
+artwork/
+*.code-workspace
+__pycache__/
