@@ -22,18 +22,21 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 
 ### Loot & shops
 - **Shop reroll** — Refresh upgrades and potions for 15 gold, independently per player.
-- **Upgrade freezing** — Reserve one gem for future shops, protected from rerolls.
+- **Freezing** — Reserve one gem or potion for the next shop, protected from rerolls.
+- **Permanent potions** — Most last the entire run at double price. Golden, Quickening and Essence of Steel keep their original price and duration. Regeneration keeps its normal price and two-heal limit.
+- **Potion stacking** — Matching potions share one icon with a count. No three-potion inventory limit. Each player can carry up to two Evasion and three Winged Potions.
 - **Chest reroll** — Once per chest, with fresh choices for participating players.
 - **Expanded chests** — 10 random items in the first chest, five thereafter.
+- **Loot timer** — Choose no limit, instant picks or 5–30 seconds in five-second steps. Players who run out of time get a random item.
 - **Shared loot** — Multiple players can take the same item.
 - **Uncapped inventory** — Expandable item capacity.
 
 ### Multiplayer
-- **Expanded lobbies** — Up to 12 players on the current game build, with HUD and enemy health scaling.
-- **Late joining** — Spectate ongoing battles, then join with compensation for missed loot.
+- **Expanded lobbies** — Choose 1–4 players or Unlimited (up to 12 on the current game build), with HUD and enemy health scaling.
+- **Late joining** — Spectate ongoing battles, then choose from unclaimed loot or receive random items for missed chests.
 - **Reconnecting** — Restore character, equipment, progression and shop state.
-- **Teammate transparency** — Toggle with H or L3.
-- **Discord Rich Presence** — Customizable stats, Steam lobby joining and GitHub integration.
+- **Teammate transparency** — Toggle with H or L3. Adjust opacity in **Options → Faded Allies**.
+- **Discord Rich Presence** — Customizable stats, Steam lobby joining and GitHub integration. On Linux and SteamOS, the Discord helper starts automatically when Rich Presence is enabled.
 
 ### Endless mode
 - Vote to continue after victory, retaining progression.
@@ -44,7 +47,8 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 - Random equipment from all loot pools, without rerolls.
 - Removed timed boss wipes.
 - Protection buffs limited to three blocked hits per fight.
-- Rolling invulnerability fatigue with forced vulnerability.
+- Five seconds of invulnerability within seven seconds forces one second of vulnerability.
+- **Endless mode debuffs** — Toggle half gold, the protection limit and invulnerability fatigue together.
 
 ### Statistics & calculations
 - **DPS calculator** — Estimated damage changes for loot, gems, skills and potions.
@@ -64,14 +68,16 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 - Rabbit+ title-screen branding.
 
 ### Testing tools
-- **F8** — Solo debug menu for health, gold, levels, equipment, upgrades, rooms and game speed.
+- **F8** — Solo or host-only debug menu for health, gold, levels, equipment, upgrades, rooms and game speed.
 - **Ctrl+R** — Reload the previous checkpoint, including defeated runs.
 - **Ctrl+End** — Jump to the victory screen.
 - **; / F10** — DPS calculator settings.
 
 ## Controls
 
-Use the **Rabbit+ gear above the training dummy** to view lobby settings. The host can adjust starting hearts, game speed, loot timers, and other rules. The menu shows whether achievements are enabled.
+Use the **Rabbit+ gear above the training dummy** to view lobby settings. The host can set starting hearts (difficulty default or 1–10), game speed (50–200% in 10% steps), loot timers and other rules, or select **Restore Defaults**. **DPS and support stats** also controls access to the calculator menu.
+
+The station shows whether achievements are enabled. Extra starting hearts, slower game speed or debug mode disable achievements and unlocks and damage the no-hit accessory. Joining late or reconnecting applies these restrictions only to the joining player.
 
 | Action | Shortcut |
 | --- | --- |
