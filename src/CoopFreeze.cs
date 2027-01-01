@@ -48,6 +48,11 @@ public unsafe partial class Mod {
     }
 
     private void HandleCoopShopMessage(IRNSReloaded game, ulong sender, CoopShopMessage message) {
+        if(message.Action==CoopShopAction.TimedPick) {
+            if(!coopLobby.IsHost && message.Shop==CurrentShop(game))
+                forcedPicks[(message.Shop,(int)message.Sequence,message.Slot)]=(int)message.Item;
+            return;
+        }
         if ((!settings.Refresh && message.Action is CoopShopAction.RefreshRequest or CoopShopAction.RefreshPaid) ||
             (!settings.Freeze && message.Action is CoopShopAction.FreezeRequest or CoopShopAction.FrozenState) ||
             (!ChestRerolls && message.Action == CoopShopAction.ChestOffer)) return;

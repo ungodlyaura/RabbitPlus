@@ -28,6 +28,12 @@ Everyone in co-op needs the same game and Rabbit+ versions. Use a **Friends Only
 
 Walk up to the **Rabbit+** gear above the training dummy and use the same interact button as Trinkets. The host can change lobby rules. Guests can view them.
 
+- **Loot timer** — None, instant (0), or 5–30 seconds in five-second steps. Unmade picks become random items. The timer never picks Reroll.
+- **Game speed** — 50–200% in 10% steps.
+- **Starting HP** — Use the difficulty default or choose 1–63 hearts.
+
+Slowing the game or increasing starting HP above the difficulty default disables achievements and unlocks and damages the no-hit accessory for the run. Joining late or reconnecting applies those penalties only to the joining player. A HUD notice shows when rewards are disabled.
+
 To choose how transparent teammates become, open **Options → Faded Allies**. This setting is personal.
 
 | Action | Shortcut |

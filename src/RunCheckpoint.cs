@@ -22,7 +22,8 @@ internal sealed record SavedShelf(RabbitId Id,long[] Items,double?[] Fields,ulon
         Fields is {Length:63} && Fields.All(v=>v==null || double.IsFinite(v.Value) && Math.Abs(v.Value)<=int.MaxValue);
 }
 internal sealed record RunCheckpoint(int Format,SavedRoute Route,SavedPlayer[] Players,SavedHistory History,
-    string[] Treasure,string[] Encounters,string Sequence,SavedFreeze[] Frozen,SavedScore[]? Scores=null,SavedShelf[]? Shelves=null) {
+    string[] Treasure,string[] Encounters,string Sequence,SavedFreeze[] Frozen,SavedScore[]? Scores=null,SavedShelf[]? Shelves=null,
+    bool Assisted=false,int NativeHearts=0,ulong[]? LatePeers=null,uint? Modifiers=null) {
     internal static Action<string>? Log {get;set;}
     public bool Valid(PartyLayout? layout=null) => Format==1 && Route!=null && Route.Valid() && History is {Guests:not null,Chests:not null,Rolls:not null} &&
         (Scores==null || Scores.All(x=>x!=null && x.Total.Valid)) && Frozen!=null && Frozen.All(x=>x!=null && x.Slot is >=2 and <=8 && x.Item is >=0 and <65536 && double.IsFinite(x.Price)) &&

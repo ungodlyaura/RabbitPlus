@@ -54,6 +54,7 @@ public unsafe partial class Mod {
     private void ApplyRules(uint rules) {
         bool changeDps=settings.ShowDps!=((rules&(1u<<12))!=0);
         LobbyRules.Apply(settings,rules);
+        nextModifierStep=0;
         if(changeDps) { previewEnabled=settings.ShowDps; recentHints.Clear(); kitCache.Clear(); }
     }
     private void RestoreLocalRules() {

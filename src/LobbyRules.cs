@@ -7,16 +7,39 @@ internal static class LobbyRules {
         "Refresh shop","Freeze upgrade or potion","Chest reroll","Late join",
         "Reconnect","Shared loot","Ten-item opening chest","Permanent potions (2x price)",
         "Unlimited equipment","Endless mode","Endless protection limits","Half gold in Endless",
-        "DPS estimates","Host debug menu","Missed loot","Support statistics"];
+        "DPS estimates","Host debug menu","Missed loot","Support statistics",
+        "Loot timer","Game speed","Starting HP"];
+    internal const int Timer=16,Speed=17,Hearts=18,Opacity=19;
+    internal static readonly int[] Seconds=[-1,0,5,10,15,20,25,30];
+    internal static readonly int[] Speeds=Enumerable.Range(5,16).Select(i=>10*i).ToArray();
+    internal static int Index(Settings s,int i)=>i switch {
+        Timer=>Math.Max(0,Array.IndexOf(Seconds,s.PickSeconds)),
+        Speed=>Math.Clamp(s.StartSpeed/10-5,0,15),
+        Hearts=>Math.Clamp(s.StartHearts,0,63),
+        _=>(int)((Pack(s)>>i)&1)
+    };
+    internal static string[] Values(int i)=>i switch {
+        Timer=>Seconds.Select(t=>t<0?"NONE":t+"S").ToArray(),
+        Speed=>Speeds.Select(speed=>speed+"%").ToArray(),
+        Hearts=>Enumerable.Range(0,64).Select(h=>h==0?"DEFAULT":h.ToString()).ToArray(),
+        14=>["RANDOM","CHOOSE"],
+        _=>["OFF","ON"]
+    };
+    internal static uint Change(uint bits,int i,int choice) {
+        var (shift,mask)=i switch { Timer=>(19,7u), Speed=>(22,15u), Hearts=>(26,63u), _=>(i,1u) };
+        uint value=(uint)(i==Speed?(choice+11)%16:choice);
+        return value>mask?bits:(bits&~(mask<<shift))|(value<<shift);
+    }
     internal static uint Pack(Settings s) {
         bool[] flags=[s.Refresh,s.Freeze,s.Chest,s.Join,s.Reconnect,s.SharedLoot,s.BigChest,
             s.LongPotions,s.UnlimitedLoot,s.Endless,s.ProtectionLimits,s.HalfGold,s.ShowDps,
             s.HostDebug,s.Rewards==RewardMode.Choose,s.Support];
         uint result=(uint)Math.Clamp(s.LobbySize,0,4)<<16;
         for(int i=0;i<flags.Length;i++) if(flags[i]) result|=1u<<i;
+        for(int i=Timer;i<=Hearts;i++)result=Change(result,i,Index(s,i));
         return result;
     }
-    internal static bool Valid(uint bits)=>bits>>16<=4;
+    internal static bool Valid(uint bits)=>((bits>>16)&7)<=4;
     internal static void Apply(Settings s,uint bits) {
         if(!Valid(bits)) throw new ArgumentOutOfRangeException(nameof(bits));
         bool On(int i)=>(bits & (1u<<i))!=0;
@@ -24,6 +47,9 @@ internal static class LobbyRules {
         s.Reconnect=On(4);s.SharedLoot=On(5);s.BigChest=On(6);s.LongPotions=On(7);
         s.UnlimitedLoot=On(8);s.Endless=On(9);s.ProtectionLimits=On(10);s.HalfGold=On(11);
         s.ShowDps=On(12);s.HostDebug=On(13);s.Rewards=On(14)?RewardMode.Choose:RewardMode.Random;
-        s.Support=On(15);s.LobbySize=(int)(bits>>16);
+        s.Support=On(15);s.LobbySize=(int)((bits>>16)&7);
+        s.PickSeconds=Seconds[(bits>>19)&7];
+        s.StartSpeed=Speeds[(((bits>>22)&15)+5)%16];
+        s.StartHearts=(int)(bits>>26);
     }
 }

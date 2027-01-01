@@ -98,6 +98,13 @@ public unsafe partial class Mod {
     private void SendPhase(IRNSReloaded g,CInstance* controller) {
         var notch=CurrentShop(g);
         if (notch<0 || g.utils.GetNumPlayers()<1) return;
+        restrictedPlayers=0;
+        foreach(var (steam,slot) in coopLobby.RemoteClients) {
+            if(lateSlots.ContainsKey(slot))latePeers.Add(steam);
+            if(!latePeers.Contains(steam))continue;
+            for(int p=0;p<Math.Min(g.utils.GetNumPlayers(),PartyLayout.Current.Slots);p++)
+                if(IsPlayerOwnedByClient(g,controller,slot,p))restrictedPlayers|=1<<p;
+        }
         foreach (var peer in coopLobby.RemoteClients.Keys) {
             var rabbit=NextRabbit(g,controller,peer);
             var saved=history.Character(rabbit);
@@ -107,7 +114,8 @@ public unsafe partial class Mod {
             var cleared=lateSlots.TryGetValue(coopLobby.ClientId(peer),out var admission) && admission==notch && (battleRoom && postBattle || lootRoom && lootClosed)
                 && checkpoint?.Route.Total==notch && checkpoint.Route.ClearedState==Number(g,"gameState")
                 && checkpoint.Route.Seed==Number(g,"mapSeed") ? checkpoint.Route:null;
-            coopLobby.SendJoin(new("phase",notch,Loop:loop,LoopSeed:loop>0?loopSeed:0,BaseLevel:initialLevel,Ticket:shopTicket,Route:shopTicket>0?liveStore:cleared,Free:SafeToSpawn(g),Hall:(int)Number(g,"hallwayCurrent"),
+            coopLobby.SendJoin(new("phase",notch,Assisted:assistedRun,Ineligible:latePeers.Contains(peer),
+                Restricted:restrictedPlayers,NativeHearts:defaultHearts,Loop:loop,LoopSeed:loop>0?loopSeed:0,BaseLevel:initialLevel,Ticket:shopTicket,Route:shopTicket>0?liveStore:cleared,Free:SafeToSpawn(g),Hall:(int)Number(g,"hallwayCurrent"),
                 Position:(int)(hallPosition>=0?hallPosition:Number(g,"notchCurrent")),
                 Party:battleRoom && !postBattle?g.utils.GetNumPlayers():JoinRules.VisibleParty(g.utils.GetNumPlayers(),RemovalMask(g)),Character:saved,Node:(int)Number(g,"notchCurrent"),
                 Late:lateSlots.ContainsKey(coopLobby.ClientId(peer)),Battle:battleRoom,Loot:lootRoom,
@@ -210,6 +218,10 @@ public unsafe partial class Mod {
             case "phase":
                 if (f.Recipient!=Number(g,"clientOwnId")) { WarnJoin("ignored phase for old client slot"); return; }
                 if(f.Notch<CurrentShop(g) || f.Loop!=loop || phase is {} prior && prior.Loop==loop && prior.Notch>f.Notch) return;
+                if(f.Assisted)MarkAssisted("host rules");
+                if(f.Late || f.Ineligible)lateParticipant=true;
+                restrictedPlayers=f.Restricted;
+                if(f.NativeHearts>0)defaultHearts=f.NativeHearts;
                 proceedRecovery.Observe(CurrentShop(g),f,Environment.TickCount64);
                 arrival.Observe(f);
                 if (phase!=f) JoinLog($"host phase notch={f.Notch} cursor={f.Hall}/{f.Position} late={f.Late} battle={f.Battle} loot={f.Loot} store={f.Store} finished={f.Finished} state={f.Scene} removing={f.Removing} party={f.Party} free={f.Free} local={CurrentShop(g)}");

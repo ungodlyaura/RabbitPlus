@@ -3,7 +3,7 @@ DiscordChecks.Run();
 var wireRules=new byte[CoopHeartbeat.LobbySize];
 var localOptions=new Settings {TeammateOpacity=75,DiscordJoin=false,NormalizeInput=true};
 Check(localOptions.LobbySize==0 && localOptions.LongPotions && !localOptions.HostDebug,"lobby defaults");
-for(uint size=0;size<=4;size++) for(int index=0;index<LobbyRules.Labels.Length;index++) {
+for(uint size=0;size<=4;size++) for(int index=0;index<LobbyRules.Timer;index++) {
     uint rules=(size<<16)|(1u<<index);
     CoopHeartbeat.EncodeLobby(wireRules,rules,true);
     Check(CoopHeartbeat.TryLobby(wireRules,out var echoed,out var match) && match && echoed==rules,"host rule packet");
@@ -11,6 +11,13 @@ for(uint size=0;size<=4;size++) for(int index=0;index<LobbyRules.Labels.Length;i
     LobbyRules.Apply(localOptions,rules);
     Check(LobbyRules.Pack(localOptions)==rules,"host options roundtrip");
     Check(localOptions.TeammateOpacity==75 && !localOptions.DiscordJoin && localOptions.NormalizeInput,"private controls remain local");
+}
+for(int i=LobbyRules.Timer;i<=LobbyRules.Hearts;i++) {
+    for(int choice=0;choice<LobbyRules.Values(i).Length;choice++) {
+        uint rules=LobbyRules.Change(LobbyRules.Pack(localOptions),i,choice);
+        LobbyRules.Apply(localOptions,rules);
+        Check(LobbyRules.Index(localOptions,i)==choice && LobbyRules.Pack(localOptions)==rules,"run modifier roundtrip");
+    }
 }
 Check(!LobbyRules.Valid(5u<<16) && !LobbyRules.Valid(uint.MaxValue),"invalid lobby size");
 if(args.Contains("--party")) {

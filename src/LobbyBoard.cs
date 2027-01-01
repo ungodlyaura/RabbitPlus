@@ -59,7 +59,7 @@ public unsafe partial class Mod {
            gameRef?.TryGetTarget(out var g)==true && g!.GetString(a[0])=="stage_border") {
             int value=Math.Clamp(settings.TeammateOpacity,0,100);
             if(!opacityValues.Contains(value))opacityValues=opacityValues.Append(value).Order().ToArray();
-            MakeRule(g,s,16,"rp_fade","FADED ALLIES",a[2]->ToDouble(),a[3]->ToDouble()+62,a[4]->ToDouble(),
+            MakeRule(g,s,LobbyRules.Opacity,"rp_fade","FADED ALLIES",a[2]->ToDouble(),a[3]->ToDouble()+62,a[4]->ToDouble(),
                 Array.IndexOf(opacityValues,value),opacityValues.Select(v=>v+"%").ToArray());
         }
         return makeSelector!.OriginalFunction(s,o,r,n,a);
@@ -81,12 +81,12 @@ public unsafe partial class Mod {
             return;
         }
         uint mask=LobbyRules.Pack(settings);
-        int actual=(int)((mask>>index)&1u);
+        int actual=index<16?(int)((mask>>index)&1u):LobbyRules.Index(settings,index);
         bool guest=steamClient || clientController;
         if(guest)Assign(g,s,"available",new RValue(false));
         if(choice==actual)return;
-        if(guest || choice is <0 or >1) {Assign(g,s,"cursorPos",new RValue((double)actual));return;}
-        ApplyRules(mask^(1u<<index));
+        if(guest || choice<0 || choice>=LobbyRules.Values(index).Length) {Assign(g,s,"cursorPos",new RValue((double)actual));return;}
+        ApplyRules(LobbyRules.Change(mask,index,choice));
         if(!SaveOptions()) {
             ApplyRules(mask);
             Assign(g,s,"cursorPos",new RValue((double)actual));return;
@@ -101,12 +101,12 @@ public unsafe partial class Mod {
         g.ExecuteScript("scr_runmenu_set_bg_alpha",s,s,[0.85]);
         g.ExecuteScript("scr_runmenu_make_text",s,s,[new RValue("rp_title"),new RValue(guest?"RABBIT+   /   LOBBY SETTINGS   (VIEW ONLY)":"RABBIT+   /   LOBBY SETTINGS"),0.0,-437.0]);
         g.ExecuteScript("scr_runmenu_make_divider",s,s,[new RValue("rp_div"),0.0,-18.0,new RValue(true),660.0]);
-        uint rules=LobbyRules.Pack(settings);
-        int[] order=[0,1,7,2,6,5,8,14,3,4,9,10,11,12,15,13];
+        g.ExecuteScript("scr_runmenu_make_text",s,s,[new RValue("rp_warning"),new RValue("Easier rules disable unlocks"),432.0,307.0]);
+        int[] order=[0,1,7,2,6,5,8,14,16,13,3,4,17,18,9,10,11,12,15];
         for(int row=0;row<order.Length;row++) {
             int i=order[row];
-            MakeRule(g,s,i,"rp_rule"+i,LobbyRules.Labels[i].ToUpperInvariant(),row<8?-432:432,-337+row%8*91,770,
-                (int)((rules>>i)&1u),i==14?["RANDOM","CHOOSE"]:["OFF","ON"]);
+            MakeRule(g,s,i,"rp_rule"+i,LobbyRules.Labels[i].ToUpperInvariant(),row<10?-432:432,-341+row%10*72,770,
+                LobbyRules.Index(settings,i),LobbyRules.Values(i));
         }
         makingReturn=true;
         try {

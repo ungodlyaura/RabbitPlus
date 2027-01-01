@@ -162,6 +162,7 @@ public unsafe partial class Mod {
     }
 
     private RValue* OpenLoot(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
+        lootDeadline=0;
         if(gameRef?.TryGetTarget(out var tableGame)==true) ExpandLootTable(tableGame!,PartyLayout.Current.Slots);
         if(gameRef?.TryGetTarget(out var capacityGame)==true) ReserveLoot(capacityGame!,self);
         if (displayedPage==null && lootRoom) nativeChestOpen=true;
@@ -471,6 +472,7 @@ public unsafe partial class Mod {
             return;
         }
         if (eventName != "gml_Object_obj_itemLootRoller_Step_0") return;
+        try { TimedLoot(game!,args.Self); } catch(Exception ex) { StatWarning("loot timer",ex); }
         if(chestInventory!=null && runInventory==chestInventory && Number(game!,"uiState")==1)
             FocusChestReward(game!,chestInventory);
         if (displayedPage!=null) { RestrictPage(game!,args.Self); return; }

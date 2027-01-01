@@ -35,6 +35,7 @@ public unsafe partial class Mod {
         if(inRun && !(saved<0?settings.Join:settings.Reconnect)) {
             JoinLog($"character denied by lobby rules returning={saved>=0}"); return false;
         }
+        if(inRun && ValidClass(g,saved<0?requested:saved))latePeers.Add(peer);
         if (saved<0) return ValidClass(g,requested);
         if (!ValidClass(g,saved)) return false;
         if(palettes.TryGetValue(id,out var original) && original is >=0 and <65536)

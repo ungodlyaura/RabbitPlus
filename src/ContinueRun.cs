@@ -141,8 +141,14 @@ public unsafe partial class Mod {
     // Apply after native initialization resets triggerCount. Only cosmetic Floof
     // draw scripts consume this state, leaving gameplay trinkets untouched.
     private void RestoreFloof(IRNSReloaded g,CInstance* trinket,int n,RValue** a) {
-        if(pendingFloofs.Count==0) return;
+        if(pendingFloofs.Count==0 && !assistedRun && restrictedPlayers==0)return;
         int p=FieldInt(g,trinket,"playerId");
+        if(assistedRun || p>=0 && p<PartyLayout.Current.Slots && (restrictedPlayers&(1<<p))!=0) {
+            var hits=g.FindValue(trinket,"triggerCount");
+            if(hits!=null && hits->Type!=RValueType.Undefined && hits->ToLong()<1)*hits=new RValue(1.0);
+            pendingFloofs.Remove(p);
+            return;
+        }
         if(!pendingFloofs.TryGetValue(p,out var state) || FieldInt(g,trinket,"trinketId")!=state.Id) return;
         var count=g.FindValue(trinket,"triggerCount");
         if(count==null || count->Type==RValueType.Undefined) return;
@@ -187,7 +193,8 @@ public unsafe partial class Mod {
         foreach(var entry in iceBook.Values)
             if(frozen.All(x=>x.Id!=entry.Id)) frozen.Add(entry);
         var save=new RunCheckpoint(1,route,party.ToArray(),history.Export(palettes),SaveLists(g,"possibleTreasure"),
-            SaveLists(g,"possibleEnc"),SaveList(g,g.FindGlobalValue("treasureTypeSeq")),frozen.ToArray(),ExportScores());
+            SaveLists(g,"possibleEnc"),SaveList(g,g.FindGlobalValue("treasureTypeSeq")),frozen.ToArray(),ExportScores(),
+            Assisted:assistedRun,NativeHearts:defaultHearts,LatePeers:latePeers.ToArray(),Modifiers:LobbyRules.Pack(settings));
         save.Save(CheckpointPath);
         checkpoint=save;
         if (cleared) clearSaved=true;
@@ -261,6 +268,14 @@ public unsafe partial class Mod {
                     stagedStock.Clear();
                 }
                 if (!clientController && resume is {} save) {
+                    if(save.Assisted)MarkAssisted("continued run");
+                    defaultHearts=save.NativeHearts;
+                    latePeers.UnionWith(save.LatePeers??[]);
+                    if(save.Modifiers is uint rules) {
+                        uint local=LobbyRules.Pack(settings);
+                        localRules??=local;
+                        ApplyRules((local&0x7ffffu)|(rules&~0x7ffffu));
+                    }
                     history=RunHistory.Import(save.History,loop>0 ? id=>{
                         var data=g.FindGlobalValue("itemData");
                         return data!=null && data->Type==RValueType.Array && IsTreasureItem(g,data,id);

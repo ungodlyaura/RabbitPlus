@@ -39,6 +39,8 @@ public unsafe partial class Mod {
     }
 
     private RValue* ResetFreeze(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
+        modifiersStopped=false;
+        if(gameRef?.TryGetTarget(out var modifiers)==true)ResetModifiers(modifiers!,carryParty!=null);
         ResetEndless();
         if (joinHooks && gameRef?.TryGetTarget(out var runtime)==true) ResetJoining(runtime!);
         nextContinueExit=nextContinueInput=retryClearSave=0;

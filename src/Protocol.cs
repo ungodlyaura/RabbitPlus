@@ -4,7 +4,7 @@ namespace RabbitSteel.ShopReroll;
 
 internal static class CoopHeartbeat {
     private const uint Magic = 0x43535252;
-    private const byte Version = 34;
+    private const byte Version = 35;
     public const int Size = 7;
     public const int LobbySize = Size+sizeof(uint);
     public static void EncodeLobby(Span<byte> packet, uint rules, bool ready) {
@@ -44,7 +44,7 @@ internal enum CoopShopAction : byte {
     ChestOffer,
     PersonalStock,
     ChestInitial,
-    ChestRound
+    ChestRound, TimedPick
 }
 
 internal readonly record struct CoopShopMessage(CoopShopAction Action, int Shop, int Slot, long Item, long Sequence = 0) {
@@ -81,6 +81,7 @@ internal readonly record struct CoopShopMessage(CoopShopAction Action, int Shop,
                 (slot % 100 < 72 || slot % 100 == 99) && sequence > 0,
             CoopShopAction.ChestOffer or CoopShopAction.ChestInitial =>
                 slot >= 0 && item is >= 0 and <= int.MaxValue && sequence is >= 1 and <= LootRerollOffers.MaxItems && slot < sequence,
+            CoopShopAction.TimedPick => layout.Contains(slot) && item is >=0 and <LootRerollOffers.MaxItems && sequence is 1 or 2,
             CoopShopAction.ChestRound => slot>0 && slot<=layout.Mask && item == -1 && sequence is >= 1 and <= LootRerollOffers.MaxItems,
             CoopShopAction.RefreshRequest or CoopShopAction.RefreshPaid =>
                 layout.Contains(slot) && item == -1 && sequence > 0,

@@ -72,6 +72,7 @@ public unsafe partial class Mod : IMod {
         InitExpandedRows(game);
         InitNormalizedInput(game);
         InitLobbyOptions(game);
+        InstallRewardGuards(game);
         InitPotions(game);
         game.addScriptHook("scr_logodeco_draw",DrawTitlePlus,out logoHook);
         InitSkillFreeze(game);

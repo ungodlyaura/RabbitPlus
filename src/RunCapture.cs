@@ -30,6 +30,7 @@ public unsafe partial class Mod {
     }
 
     private RValue* AdvanceRun(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
+        ResetLootClock();
         if(reattached.Count>0 && gameRef?.TryGetTarget(out var exiting)==true)
             ReleaseReturnees(exiting!);
         if(carryParty!=null && gameRef?.TryGetTarget(out var loopGame)==true)

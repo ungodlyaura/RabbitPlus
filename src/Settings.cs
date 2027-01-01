@@ -61,6 +61,9 @@ public sealed class Settings : IUpdatableConfigurable {
     public bool HalfGold {get;set;}=true;
     [Category("Run"),DisplayName("Allow host debug menu"),DefaultValue(false)]
     public bool HostDebug {get;set;}
+    [Browsable(false)] public int PickSeconds {get;set;}=-1;
+    [Browsable(false)] public int StartSpeed {get;set;}=100;
+    [Browsable(false)] public int StartHearts {get;set;}
     [Browsable(false)] public int LobbySize {get;set;}
     internal bool Capture => Join || Reconnect || Continue;
 
@@ -84,6 +87,9 @@ public sealed class Settings : IUpdatableConfigurable {
             settings = File.Exists(path) ? JsonSerializer.Deserialize<Settings>(File.ReadAllText(path)) ?? new() : new();
         } catch (JsonException) { settings = new(); }
         catch (IOException) { settings = new(); }
+        if(!LobbyRules.Seconds.Contains(settings.PickSeconds))settings.PickSeconds=-1;
+        if(!LobbyRules.Speeds.Contains(settings.StartSpeed))settings.StartSpeed=100;
+        if(settings.StartHearts is <0 or >63)settings.StartHearts=0;
         settings.FilePath = path;
         return settings;
     }

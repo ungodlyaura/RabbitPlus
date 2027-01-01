@@ -91,6 +91,8 @@ public unsafe partial class Mod {
             (0x149e801,7,3+width),(0x149f142,11,3+2*width),(0x14a54c3,15,3+3*width),
             (0x146898c,11,3+2*width),(0x14a83b3,11,3+2*width),
             (0x146cfee,7,3+width),(0x146d09c,11,3+2*width),(0x146d142,15,3+3*width),
+            // delete_player also resets rowSize separately from clearing the squares.
+            (0x146d1dd,11,3+2*width),
             (0x14aaa03,7,3+width),(0x14aaa59,11,3+2*width),(0x14aaaad,15,3+3*width),
             (0x146e30a,7,3+width),(0x146e56e,11,3+2*width),(0x146e7d2,15,3+3*width),
             (0x249dbbc,7,3+width),(0x249dccd,11,3+2*width),(0x249ddde,15,3+3*width),

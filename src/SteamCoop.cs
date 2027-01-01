@@ -17,6 +17,7 @@ public unsafe partial class Mod {
                 DebugPanel(game!);
                 try { EndlessHud(game!); } catch(Exception ex) { StatWarning("endless HUD",ex); }
                 try { PreviewPanel(game!); DrawInventoryDps(game!); } catch(Exception e) { previewMenu=false; StatWarning("DPS panel",e); }
+                try { RuleNotice(game!); } catch(Exception e) { StatWarning("rules HUD",e); }
                 return;
             case "gml_Object_obj_npc_Create_0":
                 if(spawningStation) {stationId=args.Self->ID;stationNamed=false;}
@@ -25,13 +26,14 @@ public unsafe partial class Mod {
                 if(args.Self->ID==stationId)StationDraw(game!,args.Self);
                 return;
             case "gml_Object_obj_runMenuSelector_Create_0":
-                if(bindingSelector==16)opacityId=args.Self->ID;
+                if(bindingSelector==LobbyRules.Opacity)opacityId=args.Self->ID;
                 else if(bindingSelector>=0)ruleSelectors[args.Self->ID]=bindingSelector;
                 return;
             case "gml_Object_obj_runMenuSelector_Step_0":
                 RuleStep(game!,args.Self);return;
             case "gml_Object_obj_notchExDefeat_Create_0":
                 ResetDebug(game!);
+                modifiersStopped=true;RestoreRate(game!);
                 voting=loopPending=false;
                 carryParty=null;
                 OnRunDefeat(game!);
@@ -41,10 +43,12 @@ public unsafe partial class Mod {
             case "gml_Object_obj_notchExRunWin_Create_0":
             case "gml_Object_obj_runMenuVictoryDeco_Create_0":
                 ResetDebug(game!);
+                modifiersStopped=true;RestoreRate(game!);
                 EndReports(); return;
             case "gml_Object_obj_notchExMainMenu_Create_0":
                 if(!steamHost && !steamClient) coopLobby.ReleaseExpiredSession();
                 ResetDebug(game!);
+                modifiersStopped=true;ResetModifiers(game!,false);RestoreLocalRules();
                 testVictory=false;
                 ResetEndless();
                 EndReports();
@@ -199,6 +203,8 @@ public unsafe partial class Mod {
                 runInventory=args.Self;
                 UpdateDiscord(game!);
                 runInventoryId=args.Self->ID;
+                try { ApplyRunModifiers(game!); } catch(Exception e) { StatWarning("run rules",e); }
+                try { CheckLobbySkills(game!,args.Self); } catch(Exception e) { StatWarning("swap skills",e); }
                 try { LayoutStep(game!,args.Self); BindChestFocus(game!,args.Self); } catch(Exception e) { StatWarning("inventory layout",e); }
                 if(pendingLoadouts.Count>0) {
                     try { RetryLoadouts(game!,args.Self); } catch(Exception e) { StatWarning("loadout retry",e); }

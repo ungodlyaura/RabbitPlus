@@ -43,9 +43,9 @@ public unsafe partial class Mod {
         if(!g.addScriptHook("scr_runmenu_make_button",MakeTitleButton,out titleButtonHook))
             JoinLog("native menu buttons unavailable");
         if(normalizeReady) g.addScriptHook("scr_runmenu_keyconfig_setup",SetupControls,out controlsHook);
-        if ((!settings.Continue && !settings.Endless) || advanceHook==null) return;
         foreach(var name in new[]{"trdr_floofball","trdr_floofball_rainbow","trdr_floofball_spell"})
             Watch(g,name,RestoreFloof);
+        if ((!settings.Continue && !settings.Endless) || advanceHook==null) return;
         g.addScriptHook("scr_difficulty",RunDifficulty,out difficultyHook);
         if (settings.Continue && !g.addScriptHook("scr_runmenu_main_setup",SetupTitle,out titleHook))
             JoinLog("continue menu unavailable");
