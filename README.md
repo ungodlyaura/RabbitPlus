@@ -18,15 +18,56 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 
 </details>
 
-## Features
+# Features
 
-- **Shop** — Refresh your own stock for 15 gold, freeze a gem or potion, and stack potions across stages.
-- **Chests** — Start with ten choices, reroll loot, share picks, and carry more than six items.
-- **Co-op** — Spectate, join late, catch up on loot, or reconnect with your character and gear. Larger lobbies support up to 12 players experimentally.
-- **Continue Run** — Resume a solo or co-op run from a checkpoint.
-- **Endless** — Vote after victory to keep your build and fight faster, tougher enemies.
-- **Stats** — Preview DPS and rotations, then see assist damage, cooldown reduction, and hits blocked.
-- **Extras** — Fade teammates, hold attacks through disabled skills, switch input devices, and invite friends through Discord.
+### Loot & shops
+- **Shop reroll** — Refresh upgrades and potions for 15 gold, independently per player.
+- **Upgrade freezing** — Reserve one gem for future shops, protected from rerolls.
+- **Chest reroll** — Once per chest, with fresh choices for participating players.
+- **Expanded chests** — 10 random items in the first chest, five thereafter.
+- **Shared loot** — Multiple players can take the same item.
+- **Uncapped inventory** — Expandable item capacity.
+
+### Multiplayer
+- **Expanded lobbies** — Up to 12 players on the current game build, with HUD and enemy health scaling.
+- **Late joining** — Spectate ongoing battles, then join with compensation for missed loot.
+- **Reconnecting** — Restore character, equipment, progression and shop state.
+- **Teammate transparency** — Toggle with H or L3.
+- **Discord Rich Presence** — Customizable stats, Steam lobby joining and GitHub integration.
+
+### Endless mode
+- Vote to continue after victory, retaining progression.
+- Enemy HP quadruples each loop.
+- Enemy speed increases by 10% per loop.
+- Enemies deal two hearts of damage.
+- Halved gold rewards.
+- Random equipment from all loot pools, without rerolls.
+- Removed timed boss wipes.
+- Protection buffs limited to three blocked hits per fight.
+- Rolling invulnerability fatigue with forced vulnerability.
+
+### Statistics & calculations
+- **DPS calculator** — Estimated damage changes for loot, gems, skills and potions.
+- **Rotation optimizer** — Suggested attack patterns based on your build.
+- Configurable simulation duration, target count, defensive usage and ally contributions.
+- Character DPS displayed in inventory.
+- **Support statistics** — Assist DPS, cooldown reduction, GCD reduction and hits blocked.
+- Persistent round statistics and cumulative end-game results.
+
+### Quality of life
+- **Continue Run** — Resume saved solo or multiplayer runs from safe checkpoints.
+- Keyboard/controller normalization for seamless device switching.
+- Improved held-button attacking that skips disabled abilities.
+- Color-coded skin selection borders.
+- Improved inventory layouts, chest navigation and shop selection.
+- Numerous multiplayer synchronization and crash fixes.
+- Rabbit+ title-screen branding.
+
+### Testing tools
+- **F8** — Solo debug menu for health, gold, levels, equipment, upgrades, rooms and game speed.
+- **Ctrl+R** — Reload the previous checkpoint, including defeated runs.
+- **Ctrl+End** — Jump to the victory screen.
+- **; / F10** — DPS calculator settings.
 
 ## Controls
 
