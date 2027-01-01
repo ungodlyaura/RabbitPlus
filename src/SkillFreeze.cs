@@ -145,6 +145,9 @@ public unsafe partial class Mod {
 
         selectedUpgrade = slot is >= FirstFreezable and <= LastUpgrade &&
             upgradeCenters[slot] != null ? (int)slot : -1;
+        if (selectedUpgrade is >=FirstFreezable and <FirstUpgrade &&
+            PotionSold(selectedUpgrade,ReadUpgradeField(game,self,"storeSlotOPCBin",selectedUpgrade),player))
+            selectedUpgrade=-1;
         if (selectedUpgrade < 0 || (!pressed && !(nativeUpgradeSelected && FreezeGamepadPressed(game)))) return;
         if (coopLobby.IsReady && game.utils.GetNumPlayers() > 1) {
             if (coopLobby.IsHost) TogglePersonalFreeze(game, player, selectedUpgrade);
@@ -159,8 +162,10 @@ public unsafe partial class Mod {
         var prices = game.FindValue(self, "storeSlotCost");
         var price = prices == null ? null : prices->Get((int)slot);
         if (price == null || price->Type != RValueType.Real) return;
-        var item = currentOffers[slot];
-        if (item < 0) return;
+        var offers=ReadShopOffers(game,self) ?? currentOffers;
+        if(slot>=offers.Length || PotionSold(slot,ReadUpgradeField(game,self,"storeSlotOPCBin",slot),0)) return;
+        var item=offers[slot];
+        if(item<0) return;
         if (frozenUpgrade is { } frozen && frozen.Item == item && frozen.Slot == slot) {
             frozenUpgrade = null;
             SaveSoloShelf(game,self);

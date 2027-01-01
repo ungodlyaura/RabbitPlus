@@ -91,6 +91,7 @@ public unsafe partial class Mod {
         BeginPersonalShop(game, inventory);
         if (!personalStock.TryGetValue(player, out var stock) || stock.Items[slot] < 0) return;
         var item = stock.Items[slot];
+        if(PotionSold(slot,stock.Fields[3][slot].ToLong(0),player))return;
         if (personalFrozen.TryGetValue(player, out var existing) && existing.Item == item && existing.Slot == slot) {
             personalFrozen.Remove(player);
         } else {

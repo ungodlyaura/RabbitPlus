@@ -74,7 +74,7 @@ public unsafe partial class Mod {
             int id=PartyLayout.Current.Potion(p);
             var row=Cell(slots,id);
             if(Cell(sizes,id)==null || Cell(Cell(row,0),1)==null)return false;
-            var template=row->Get(0)->IterateArray().ToArray();
+            var template=CopyEntries(*row->Get(0));
             template[1]=new RValue(-1.0);
             for(int i=row->ArrayLength();i<next;i++)row->ArrayPush(new RValue(template));
             if(row->ArrayLength()<next)return false;

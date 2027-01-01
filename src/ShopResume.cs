@@ -55,11 +55,19 @@ public unsafe partial class Mod {
         int count=items->ArrayLength();
         return shelf.Items.All(v=>v<count);
     }
-    private ShopStock RestoreShelf(IRNSReloaded g,RabbitId id,ShopStock initial,out FrozenUpgrade? ice) {
+    private ShopStock RestoreShelf(IRNSReloaded g,RabbitId id,int player,ShopStock initial,out FrozenUpgrade? ice) {
         ice=null;
         bool restored=shelfBook.TryGetValue(id,out var saved) && FitsShelf(g,saved);
         var stock=restored?UnpackShelf(saved!):UnpackShelf(PackShelf(id,initial));
+        // Each personal shelf belongs to one stable owner. The owner's
+        // native buyer bit can move when a guest rejoins in another slot.
+        for(int slot=FirstFreezable;slot<FirstUpgrade;slot++) {
+            bool sold=restored && stock.Fields[3][slot].ToLong(0)!=0;
+            stock.Fields[3][slot]=new RValue(sold?(double)(1L<<player):0.0);
+        }
         if(iceBook.TryGetValue(id,out var frozen) && settings.Freeze) {
+            if(frozen.Slot is >=FirstFreezable and <FirstUpgrade &&
+               PotionSold(frozen.Slot,stock.Fields[3][frozen.Slot].ToLong(0),player)) return stock;
             var items=g.FindGlobalValue("itemData");
             if(items!=null && items->Type==RValueType.Array && frozen.Item<items->ArrayLength()) {
                 ice=Thaw(frozen);
@@ -96,7 +104,7 @@ public unsafe partial class Mod {
         if(soloRestored || !storeRoom || CapturePersonalStock(g,inv) is not {} initial || initial.Items.All(x=>x<0)) return;
         startingShelf??=initial;
         var id=new RabbitId(0,0);
-        var stock=RestoreShelf(g,id,initial,out frozenUpgrade);
+        var stock=RestoreShelf(g,id,0,initial,out frozenUpgrade);
         soloRestored=true;
         if(shelfBook.ContainsKey(id) || frozenUpgrade!=null) ShowShelf(g,inv,stock);
         RecordShelf(id,stock,frozenUpgrade);
@@ -164,7 +172,7 @@ public unsafe partial class Mod {
             if(owners!=null) {
                 shelfOwners.Clear();
                 foreach(var (p,id) in owners) {
-                    var stock=RestoreShelf(g,id,startingShelf,out var ice);
+                    var stock=RestoreShelf(g,id,p,startingShelf,out var ice);
                     shelfOwners[p]=id;
                     personalStock[p]=stock;
                     if(ice==null) personalFrozen.Remove(p); else personalFrozen[p]=ice;

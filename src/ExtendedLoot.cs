@@ -70,7 +70,7 @@ public unsafe partial class Mod {
             for(int i=allocated[p]-1;i>=0;i--) {
                 var cell=Cell(row,i);
                 if(cell==null || cell->Type!=RValueType.Array || cell->ArrayLength()<2) continue;
-                templates[p]=cell->IterateArray().ToArray();
+                templates[p]=CopyEntries(*cell);
                 fallback??=templates[p];
                 break;
             }

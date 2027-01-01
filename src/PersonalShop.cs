@@ -75,33 +75,65 @@ public unsafe partial class Mod {
         game.ExecuteScript("scr_itemsys_setpos_store", inventory, inventory, []);
     }
 
+    private static bool PotionSold(int slot,long buyers,int player) =>
+        slot is >=FirstFreezable and <FirstUpgrade && player is >=0 and <31 &&
+        (buyers & (1L<<player))!=0;
+
+    private static void MarkPotionSold(IRNSReloaded g,CInstance* inv,int slot,int player) {
+        var bin=Cell(g.FindValue(inv,"storeSlotOPCBin"),slot);
+        if(bin!=null) *bin=new RValue((double)(bin->ToLong(0) | (1L<<player)));
+    }
+
+    // The native confirm event checks the once-per-customer bit before
+    // creating a pickup animation. Rejecting inside pickup leaves that
+    // animation running without a valid item.
+    private void CheckPotionCaps(IRNSReloaded g,CInstance* inv) {
+        int player=LocalShopPlayer(g,inv);
+        if(!PartyLayout.Current.Contains(player) || ReadShopOffers(g,inv) is not {} offers) return;
+        long[]? held=null;
+        for(int slot=FirstFreezable;slot<FirstUpgrade && slot<offers.Length;slot++) {
+            long item=offers[slot];
+            if(item<0 || PotionSold(slot,ReadUpgradeField(g,inv,"storeSlotOPCBin",slot),player)) continue;
+            int limit=PotionLimit(DebugKey(g,g.FindGlobalValue("itemData"),(int)item));
+            if(limit==0) continue;
+            held??=ReadOfferRow(g,inv,PartyLayout.Current.Potion(player),allowEmpty:true);
+            if(held==null || held.Count(id=>id==item)<limit) continue;
+            MarkPotionSold(g,inv,slot,player);
+            JoinLog($"potion unavailable before pickup p={player} item={item} slot={slot} limit={limit}");
+        }
+    }
     private RValue* BuyUpgrade(IRNSReloaded g,CInstance* inv,CInstance* other,RValue* result,int n,RValue** a) {
         int player=(int)a[0]->ToLong(-1),slot=(int)a[2]->ToLong(-1);
-        if(slot>=2 && slot<FirstUpgrade && PartyLayout.Current.Contains(player) &&
-           ReadShopOffers(g,inv) is {} offers && slot<offers.Length && offers[slot]>=0 &&
-           PotionLimit(DebugKey(g,g.FindGlobalValue("itemData"),(int)offers[slot])) is >0 and var limit &&
-           ReadOfferRow(g,inv,PartyLayout.Current.Potion(player)) is {} held && held.Count(id=>id==offers[slot])>=limit) {
-            JoinLog($"potion limit={limit} p={player}");
-            if(result!=null)*result=new RValue(false);
-            return result;
-        }
+        if(!PartyLayout.Current.Contains(player))return chestPickupHook!.OriginalFunction(inv,other,result,n,a);
+        bool potion=slot is >=FirstFreezable and <FirstUpgrade;
         var ice=coopLobby.IsReady?personalFrozen.GetValueOrDefault(player):frozenUpgrade;
-        if(ice==null || ice.Slot!=slot || player is <0 or >=PartyLayout.MaxSlots)
-            return chestPickupHook!.OriginalFunction(inv,other,result,n,a);
+        if(!potion && ice?.Slot!=slot) return chestPickupHook!.OriginalFunction(inv,other,result,n,a);
+        var stockBefore=ReadShopOffers(g,inv);
+        long item=stockBefore!=null && slot>=0 && slot<stockBefore.Length?stockBefore[slot]:-1;
         var wallet=GetShopGold(g,player);
         long gold=wallet==null?-1:wallet->ToLong(-1);
-        var before=ReadOfferRow(g,inv,PartyLayout.Current.Weapon(player));
+        var before=potion?null:ReadOfferRow(g,inv,PartyLayout.Current.Weapon(player));
+        var potionsBefore=potion?ReadOfferRow(g,inv,PartyLayout.Current.Potion(player),allowEmpty:true):null;
         var ret=chestPickupHook!.OriginalFunction(inv,other,result,n,a);
         wallet=GetShopGold(g,player);
-        var after=ReadOfferRow(g,inv,PartyLayout.Current.Weapon(player));
+        var after=potion?null:ReadOfferRow(g,inv,PartyLayout.Current.Weapon(player));
+        var potionsAfter=potion?ReadOfferRow(g,inv,PartyLayout.Current.Potion(player),allowEmpty:true):null;
         var stock=ReadShopOffers(g,inv);
-        if(wallet!=null && wallet->ToLong(-1)<gold ||
-           before!=null && after!=null && after.Contains(ice.Item) && !before.SequenceEqual(after) ||
-           stock!=null && slot<stock.Length && stock[slot]!=ice.Item) {
+        bool paid=gold>=0 && wallet!=null && wallet->ToLong(-1)<gold;
+        bool received=item>=0 && potionsBefore!=null && potionsAfter!=null &&
+            potionsAfter.Count(x=>x==item)>potionsBefore.Count(x=>x==item);
+        bool sold=stockBefore!=null && stock!=null && slot>=0 && slot<stock.Length &&
+            slot<stockBefore.Length && stock[slot]!=stockBefore[slot];
+        bool purchased=paid || received || sold;
+        if(purchased && potion && item>=0) {
+            MarkPotionSold(g,inv,slot,player);
+        }
+        if(ice!=null && ice.Slot==slot &&
+           (purchased || before!=null && after!=null && after.Contains(ice.Item) && !before.SequenceEqual(after))) {
             personalFrozen.Remove(player);
             if(!coopLobby.IsReady || player==0) frozenUpgrade=null;
             PublishFrozenUpgrade(g);
-            JoinLog($"purchased frozen upgrade p={player} item={ice.Item} slot={slot}, freeze cleared");
+            JoinLog($"purchased frozen offer p={player} item={ice.Item} slot={slot}, freeze cleared");
         }
         return ret;
     }

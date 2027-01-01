@@ -22,7 +22,7 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 
 ### Loot & shops
 - **Shop reroll** — Refresh upgrades and potions for 15 gold, independently per player.
-- **Freezing** — Reserve one gem or potion for the next shop, protected from rerolls.
+- **Freezing** — Reserve one gem or unbought potion for the next shop, protected from rerolls. Buying it clears the freeze.
 - **Permanent potions** — Most last the entire run at double price with some exceptions.
 - **Potion stacking** — Matching potions share one icon with a count. No three-potion inventory limit. 
 - **Chest reroll** — Once per chest, with fresh choices for participating players.

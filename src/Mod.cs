@@ -110,6 +110,7 @@ public unsafe partial class Mod : IMod {
                 BeginPersonalShop(game, self);
             }
             if(!clientController && game!.utils.GetNumPlayers()==1) BeginSoloShelf(game,self);
+            CheckPotionCaps(game!,self);
             PublishFrozenUpgrade(game!);
         }
         return ret;
@@ -197,6 +198,10 @@ public unsafe partial class Mod : IMod {
         if (creatingButton && name == "gml_Object_obj_itemCloseButton_Create_0") {
             refreshButton = args.Self;
             refreshButtonId = args.Self->ID;
+            return;
+        }
+        if (name == "gml_Object_obj_itemSystem_Other_11") {
+            CheckPotionCaps(game!,args.Self);
             return;
         }
         if (name == "gml_Object_obj_itemCloseButton_Other_11") {

@@ -4,6 +4,19 @@ using RNSReloaded.Interfaces.Structs;
 namespace RabbitSteel.ShopReroll;
 
 public unsafe partial class Mod {
+    // The published and local RNSReloaded builds expose different array iterators.
+    // Use the indexed API shared by both.
+    private static RValue[] CopyEntries(RValue value) {
+        if(value.Type!=RValueType.Array) return [];
+        var entries=new RValue[value.ArrayLength()];
+        for(int i=0;i<entries.Length;i++) {
+            var entry=value.Get(i);
+            if(entry==null) throw new InvalidOperationException($"Missing array entry {i}");
+            entries[i]=*entry;
+        }
+        return entries;
+    }
+
     private IHook<ScriptDelegate>? expandedWeaponsHook,expandedPlaceHook;
     private void InitExpandedRows(IRNSReloaded g) {
         if(!g.addScriptHook("scr_itemsys_place_item_in_row",PlaceExpandedItem,out expandedPlaceHook))
@@ -56,7 +69,7 @@ public unsafe partial class Mod {
     // Several independent UI and economy arrays are initialized before the
     // room constructor reads playerMax. Extend them before creating players.
     private static RValue CopySlot(RValue value) =>
-        value.Type==RValueType.Array ? new RValue(value.IterateArray().ToArray().Select(CopySlot).ToArray()) : value;
+        value.Type==RValueType.Array ? new RValue(CopyEntries(value).Select(CopySlot).ToArray()) : value;
     private void ExpandLootTable(IRNSReloaded g,int width) {
         var table=g.FindGlobalValue("lootAmount");
         if(table==null || table->Type!=RValueType.Array || table->ArrayLength()<5 || table->ArrayLength()>width) return;
@@ -140,7 +153,7 @@ public unsafe partial class Mod {
         var data=new RValue[names.Length][];
         for(int i=0;i<names.Length;i++) {
             var arr=(RValue*)arrays[i];
-            var old=arr->IterateArray().ToArray();
+            var old=CopyEntries(*arr);
             var expanded=new RValue[PartyLayout.Current.RowCount];
             Array.Copy(old,expanded,3);
             for(int group=0;group<4;group++) {
@@ -150,10 +163,10 @@ public unsafe partial class Mod {
                 if(i==0) {
                     if(template.Type!=RValueType.Array) return false;
                     var slots=new List<RValue>();
-                    foreach(var value in template.IterateArray()) {
+                    foreach(var value in CopyEntries(template)) {
                         var slot=value;
                         if(slot.Type!=RValueType.Array || slot.ArrayLength()<2) return false;
-                        var copy=slot.IterateArray().ToArray();
+                        var copy=CopyEntries(slot);
                         copy[1]=new RValue(-1.0);
                         slots.Add(new RValue(copy));
                     }

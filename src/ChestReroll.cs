@@ -248,7 +248,7 @@ public unsafe partial class Mod {
             return layoutLootHook!.OriginalFunction(self, other, result, argc, argv);
         // Clone the slot shape and clear its square ID. The game creates
         // and registers a new square for the selectable Reroll tile.
-        var fields = template->IterateArray().ToArray();
+        var fields = CopyEntries(*template);
         fields[1] = new RValue(-1.0);
         var extraSlot = new RValue(fields);
         rerollLootSlot = freshChestItems.Length;

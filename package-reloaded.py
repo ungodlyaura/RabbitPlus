@@ -49,7 +49,10 @@ with tempfile.TemporaryDirectory() as temp, ZipFile(archive) as source:
         ET.SubElement(deps, "dependency", id=dependency)
     files = ET.SubElement(package, "files")
     ET.SubElement(files, "file", src="mod/*", target="contentFiles/any/Sewer56.Update")
-    ET.SubElement(files, "file", src="mod/README.md", target="README.md")
+    readme = (payload / "README.md").read_text(encoding="utf-8")
+    listing = readme[readme.index("\n# Features\n") + 1:]
+    (folder / "README.md").write_text(listing, encoding="utf-8")
+    ET.SubElement(files, "file", src="README.md", target="README.md")
     spec = folder / f"{mod_id}.nuspec"
     ET.ElementTree(package).write(spec, encoding="utf-8", xml_declaration=True)
     subprocess.run(["dotnet", "pack", str(root / "src/RabbitSteel.ShopReroll.csproj"),

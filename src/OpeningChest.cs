@@ -21,7 +21,7 @@ public unsafe partial class Mod {
 
     private void ReplaceChestRow(IRNSReloaded g,CInstance* inv,long[] items) {
         var prior=Cell(Cell(g.FindValue(inv,"slots"),ChestRow),0);
-        var template=prior!=null && prior->Type==RValueType.Array ? prior->IterateArray().ToArray() : [];
+        var template=prior!=null && prior->Type==RValueType.Array ? CopyEntries(*prior) : [];
         g.ExecuteScript("scr_itemsys_delete_row",inv,inv,[new RValue((long)ChestRow)]);
         var row=Cell(g.FindValue(inv,"slots"),ChestRow);
         var size=Cell(g.FindValue(inv,"rowSize"),ChestRow);
