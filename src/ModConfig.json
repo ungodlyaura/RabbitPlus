@@ -1,14 +1,28 @@
 {
   "ModId": "rabbitsteel.plus",
   "ModName": "Rabbit+",
-  "ModAuthor": "Rabbit+",
-  "ModVersion": "0.11.3",
+  "ModAuthor": "ungodlyaura",
+  "ModVersion": "1.0.0",
   "ModDescription": "Host-controlled lobby settings, expanded parties, Continue Run, Endless, shared loot, rerolls, permanent potions, shop freezing, DPS estimates, support stats, late joins and reconnects.",
   "ModDll": "RabbitPlus.dll",
   "ModIcon": "",
   "IsLibrary": false,
   "IsUniversalMod": false,
-  "ModDependencies": ["reloaded.sharedlib.hooks", "RNSReloaded"],
+  "ModDependencies": [
+    "reloaded.sharedlib.hooks",
+    "RNSReloaded"
+  ],
   "OptionalDependencies": [],
-  "SupportedAppId": ["rabbitsteel.exe"]
+  "SupportedAppId": [
+    "rabbitsteel.exe"
+  ],
+  "ProjectUrl": "https://github.com/ungodlyaura/RabbitPlus",
+  "PluginData": {
+    "NuGet": {
+      "AllowUpdateFromAnyRepository": false,
+      "DefaultRepositoryUrls": [
+        "https://packages.sewer56.moe/v3/index.json"
+      ]
+    }
+  }
 }

@@ -13,7 +13,9 @@ internal sealed class DiscordTransport {
     internal const string Repository="https://github.com/ungodlyaura/RabbitPlus";
     private readonly Action<string> log;
     private volatile string? latest;
-    public DiscordTransport(Action<string> log) {
+    private readonly string directory;
+    public DiscordTransport(Action<string> log,string directory) {
+        this.directory=directory;
         this.log=log;
         _=Task.Run(Worker);
     }
@@ -39,6 +41,35 @@ internal sealed class DiscordTransport {
            secret!=$"rp1:{lobby}:{owner}") return null;
         return $"steam://joinlobby/2132850/{lobby}/{owner}";
     }
+    [DllImport("kernel32.dll",CallingConvention=CallingConvention.Cdecl,ExactSpelling=true,CharSet=CharSet.Unicode)]
+    private static extern nint wine_get_unix_file_name(string path);
+    [DllImport("kernel32.dll")] private static extern nint GetProcessHeap();
+    [DllImport("kernel32.dll")] private static extern bool HeapFree(nint heap,uint flags,nint block);
+    private static string UnixPath(string path) {
+        var p=wine_get_unix_file_name(path);
+        if(p==0)throw new IOException("Cannot resolve Proton path");
+        try { return Marshal.PtrToStringUTF8(p)??throw new IOException("Empty Proton path"); }
+        finally { HeapFree(GetProcessHeap(),0,p); }
+    }
+
+    // Wine can start a native executable directly. No shell, installation,
+    // elevated privileges or persistent user service is needed.
+    private long retryBridge;
+    private void StartBridge(string status) {
+        if(Environment.TickCount64<retryBridge)return;
+        retryBridge=Environment.TickCount64+30000;
+        try {
+            if(File.GetLastWriteTimeUtc(status+".bridge")>DateTime.UtcNow.AddSeconds(-20))return;
+            string script=Path.Combine(directory,"discord_bridge.py");
+            if(directory.Length==0 || !File.Exists(script))return;
+            using var child=Process.Start(new ProcessStartInfo(@"Z:\usr\bin\python3") {
+                UseShellExecute=false,CreateNoWindow=true,
+                ArgumentList={"-I",UnixPath(script),UnixPath(status)}
+            });
+        } catch(Exception e) {
+            log($"Discord Linux helper unavailable ({e.GetType().Name})");
+        }
+    }
     private async Task Worker() {
         bool wine=OperatingSystem.IsWindows() && NativeLibrary.TryLoad("ntdll.dll",out var dll) &&
             NativeLibrary.TryGetExport(dll,"wine_get_version",out _);
@@ -51,6 +82,7 @@ internal sealed class DiscordTransport {
                         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                         await File.WriteAllTextAsync(path+".tmp",status);
                         File.Move(path+".tmp",path,true);
+                        StartBridge(path);
                     }
                     await Task.Delay(4000);
                 } else await Connect();

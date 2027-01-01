@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 namespace RabbitSteel.ShopReroll;
 
 public unsafe partial class Mod {
+    private string modDirectory="";
     private DiscordTransport? discord;
     private long nextPresence;
     [DllImport("steam_api64.dll",EntryPoint="SteamAPI_ISteamMatchmaking_GetLobbyOwner",CallingConvention=CallingConvention.Cdecl)]
@@ -47,7 +48,7 @@ public unsafe partial class Mod {
                 owner=LobbyOwner(api,checkedLobby);
             var status=DiscordTransport.Activity(parts.Count==0?"Rabbit+":string.Join(" · ",parts),
                 state,settings.DiscordGithub,checkedLobby,owner,count,LobbyLimit);
-            (discord??=new DiscordTransport(JoinLog)).Publish(status);
+            (discord??=new DiscordTransport(JoinLog,modDirectory)).Publish(status);
         } catch(Exception ex) { nextPresence=now+30000; StatWarning("Discord presence",ex); }
     }
 }

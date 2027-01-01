@@ -41,6 +41,7 @@ public unsafe partial class Mod : IMod {
 
     public void StartEx(IModLoaderV1 loader, IModConfigV1 modConfig) {
         loader.GetController<IReloadedHooks>()?.TryGetTarget(out partyHooks);
+        modDirectory=((IModLoader)loader).GetDirectoryForModId(modConfig.ModId);
         settings = Settings.Load(((IModLoader)loader).GetModConfigDirectory(modConfig.ModId));
         coopLobby.ReadRules=()=>LobbyRules.Pack(settings);
         coopLobby.AcceptRules=ApplyHostRules;

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Relay Rabbit+'s own Proton status to the local Discord desktop socket."""
 import asyncio
+import fcntl
+import sys
 import json
 import os
 from pathlib import Path
@@ -10,9 +12,11 @@ import time
 import uuid
 
 APP = "1588248306478485517"
-STATUS = Path(os.getenv("RABBITPLUS_STATUS", str(Path.home() /
+DEFAULT_STATUS = Path(os.getenv("RABBITPLUS_STATUS", str(Path.home() /
     ".local/share/Steam/steamapps/compatdata/2132850/pfx/drive_c/users/steamuser/AppData/Roaming/RabbitPlus/discord.json")))
 
+
+STATUS = Path(sys.argv[1]) if __name__ == "__main__" and len(sys.argv)==2 else DEFAULT_STATUS
 
 def current():
     try:
@@ -103,5 +107,29 @@ async def main():
         await asyncio.sleep(5)
 
 
+async def heartbeat():
+    while current() is not None:
+        Path(str(STATUS) + ".bridge").touch()
+        await asyncio.sleep(5)
+
+
+async def run():
+    task = asyncio.create_task(heartbeat())
+    try:
+        await main()
+    finally:
+        task.cancel()
+
+
 if __name__ == "__main__":
-    asyncio.run(main())
+    # Older versions may already have a systemd watcher for this prefix.
+    watcher = Path.home() / ".config/systemd/user/default.target.wants/rabbitplus-discord.path"
+    if len(sys.argv) == 2 and watcher.exists() and STATUS.resolve() == DEFAULT_STATUS.resolve():
+        Path(str(STATUS) + ".bridge").touch()
+        sys.exit(0)
+    with Path(str(STATUS) + ".lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            sys.exit(0)
+        asyncio.run(run())

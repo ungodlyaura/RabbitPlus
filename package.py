@@ -21,6 +21,6 @@ with ZipFile(destination, "w", ZIP_DEFLATED) as archive:
         archive.write(output / name, f"rabbitsteel.plus/{name}")
     archive.write(root / "README.md", "rabbitsteel.plus/README.md")
     archive.write(root / "DPS_AUDIT.md", "rabbitsteel.plus/DPS_AUDIT.md")
-    for name in ("discord_bridge.py", "install-discord.sh"):
+    for name in ("discord_bridge.py",):
         archive.write(root / "linux" / name, f"rabbitsteel.plus/{name}")
 print(destination)
