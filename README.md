@@ -23,8 +23,8 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 ### Loot & shops
 - **Shop reroll** — Refresh upgrades and potions for 15 gold, independently per player.
 - **Freezing** — Reserve one gem or potion for the next shop, protected from rerolls.
-- **Permanent potions** — Most last the entire run at double price. Golden, Quickening and Essence of Steel keep their original price and duration. Regeneration keeps its normal price and two-heal limit.
-- **Potion stacking** — Matching potions share one icon with a count. No three-potion inventory limit. Each player can carry up to two Evasion and three Winged Potions.
+- **Permanent potions** — Most last the entire run at double price with some exceptions.
+- **Potion stacking** — Matching potions share one icon with a count. No three-potion inventory limit. 
 - **Chest reroll** — Once per chest, with fresh choices for participating players.
 - **Expanded chests** — 10 random items in the first chest, five thereafter.
 - **Loot timer** — Choose no limit, instant picks or 5–30 seconds in five-second steps. Players who run out of time get a random item.
