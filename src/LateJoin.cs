@@ -33,7 +33,7 @@ public unsafe partial class Mod {
         } catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) {
             logger.PrintMessage("Rabbit+ file log unavailable, using Reloaded log",logger.ColorRed);
         }
-        JoinLog("v0.10.6 loaded, waiting for game scripts");
+        JoinLog("v0.11.0 loaded, waiting for game scripts");
     }
 
     private void TraceNative(IRNSReloaded g,string name) {
@@ -83,10 +83,7 @@ public unsafe partial class Mod {
 
     private void InitJoining(IRNSReloaded game) {
         coopLobby.ReceiveJoin = (sender,frame)=>ReceiveJoin(game,sender,frame);
-        if (!settings.Join) {
-            if (settings.Continue || settings.Endless) game.addScriptHook("scr_charselect2_update_chooseclass",ChooseClass,out classHook);
-            JoinLog("off by configuration"); return;
-        }
+
         string[] scripts = ["scr_lobbyhost_handle_buffer","scr_lobbyhost_send_all_info","scr_lobbyhost_call_single",
             "scr_charselect2_update_spawning","scr_lobbyhost_send_rejection","scrc_c_charselect_choose","scr_charselect2_update_chooseclass","scr_charselect2_setup_colors","scr_lobbyhost_buff_charselect_spawn","scr_charselect2_update_network"];
         foreach (var script in scripts)
@@ -106,14 +103,14 @@ public unsafe partial class Mod {
             "scr_runmenu_lobbyjoin_attempt_join","scr_steamcb_lobbystuff","scrc_h_adventure_proceed_forward"})
             TraceNative(game,name);
         coopLobby.Diagnostic=JoinLog;
-        JoinLog($"v0.10.6 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
+        JoinLog($"v0.11.0 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
     }
 
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
     private static extern nint GetModuleHandleW(string name);
 
     private void OpenToSpectators(IRNSReloaded game,CInstance* controller) {
-        if (Environment.TickCount64<retryOpen) return;
+        if ((!settings.Join && !settings.Reconnect) || Environment.TickCount64<retryOpen) return;
         retryOpen=Environment.TickCount64+10000;
         if (Number(game,"steamMode")<=0) { JoinLog("not a Steam lobby, admission unchanged"); return; }
         try {

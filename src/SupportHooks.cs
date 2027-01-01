@@ -36,7 +36,7 @@ public unsafe partial class Mod {
         return obj!=null && obj->Type==RValueType.Object?obj->Object:null;
     }
     private void InitSupport(IRNSReloaded g) {
-        if (!settings.Support && !settings.Endless) return;
+
         Watch(g,"scr_char_get_hit_ally",(game,s,n,a)=>{
             if(loop>0 && Origin(game,s) is >=0 and <PartyLayout.MaxSlots and var victim) fatigue[victim].Hit(Tick(game));
             if (tracking) round.TookHit(Origin(game,s),Tick(game)+3000);
@@ -64,7 +64,7 @@ public unsafe partial class Mod {
         },true);
         Watch(g,"scr_char_get_shielded",(game,s,n,a)=>{
             int p=Origin(game,s);
-            if(loop>0 && SupportRound.Player(p)) {
+            if(loop>0 && settings.ProtectionLimits && SupportRound.Player(p)) {
                 int count=limits.Block(p);
                 JoinLog($"endless shield p={p} absorbed={count} remaining={Math.Max(0,3-count)}");
             }
@@ -75,7 +75,7 @@ public unsafe partial class Mod {
             foreach(var f in fatigue) f.Reset();
             if(settings.Support) StartStats(game,s);
         });
-        if (!settings.Support) return;
+
         Watch(g,"scr_battlecontroller_end_round",(game,s,n,a)=>FinishStats(game));
         Watch(g,"scr_gamecontrol_do_gameover",(game,s,n,a)=>FinishStats(game));
         Watch(g,"scr_trigger_call",ObserveTrigger);

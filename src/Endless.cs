@@ -19,7 +19,7 @@ public unsafe partial class Mod {
     private readonly VictoryRequest victoryRequest=new();
     private IHook<ScriptDelegate>? pauseInputHook,midrunMenuHook,victoryMenuHook;
     private void TestVictoryShortcut(IRNSReloaded g,CInstance* pause) {
-        if(pauseInputHook==null || pause==null || voting || loopPending || carryParty!=null ||
+        if(!settings.Endless || pauseInputHook==null || pause==null || voting || loopPending || carryParty!=null ||
             g.ExecuteCodeFunction("keyboard_check",[new RValue(17.0)])?.ToBool()!=true ||
             g.ExecuteCodeFunction("keyboard_check_pressed",[new RValue(35.0)])?.ToBool()!=true) return;
         int notch=CurrentShop(g);
@@ -61,7 +61,7 @@ public unsafe partial class Mod {
         return midrunMenuHook!.OriginalFunction(s,o,r,n,a);
     }
     private RValue* VictoryMenu(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
-        if(gameRef?.TryGetTarget(out var game)==true)
+        if(settings.Endless && gameRef?.TryGetTarget(out var game)==true)
             try { OpenVote(game!,s); } catch(Exception ex) { StatWarning("victory snapshot",ex); }
         return BuildVictory(s,o,r,n,a);
     }

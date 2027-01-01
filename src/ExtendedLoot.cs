@@ -8,7 +8,7 @@ public unsafe partial class Mod {
     private void ReserveLoot(IRNSReloaded g,CInstance* inv) {
         int count=(int)Number(g,"lootSlotCount");
         var sizes=g.FindValue(inv,"rowSize");
-        if(count<1 || sizes==null) return;
+        if(!settings.UnlimitedLoot || count<1 || sizes==null) return;
         int players=g.utils.GetNumPlayers();
         if(players>PartyLayout.Current.Slots) return;
         for(int p=0;p<players;p++) {
@@ -142,7 +142,7 @@ public unsafe partial class Mod {
         for(int p=0;p<players;p++) {
             if((extras & (1<<p))==0) continue;
             long item=offers[picks[p]];
-            if(item<0 || ReadOfferRow(g,runInventory,PartyLayout.Current.Loot(p),allowEmpty:true) is not {} before) continue;
+            if(item<0 || ReadOfferRow(g,runInventory,PartyLayout.Current.Loot(p),allowEmpty:true) is not {} before || !settings.UnlimitedLoot && before.Length>=6) continue;
             g.ExecuteScript("scr_itemsys_create_item",runInventory,runInventory,
                 [new RValue((double)item),new RValue(0.0),new RValue((double)PartyLayout.Current.Loot(p))]);
             if(ReadOfferRow(g,runInventory,PartyLayout.Current.Loot(p)) is not {} after ||

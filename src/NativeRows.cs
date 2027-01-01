@@ -97,6 +97,9 @@ public unsafe partial class Mod {
             (0x14b863d,7,3+width),(0x14b8872,11,3+2*width),(0x14b8aaa,15,3+3*width),
             // Animation of the four equipped skill slots.
             (0x14bc47c,7,3+width),
+            // Toybox loadout save and reset use the same rows as live equipment.
+            (0x15d1be8,7,3+width),(0x15d21b1,11,3+2*width),(0x15d2a1b,15,3+3*width),
+            (0x195c72a,11,3+2*width),(0x195c7f2,15,3+3*width),(0x195c8b7,11,3+2*width),
             // Defeat and victory share the same equipment summary constructor.
             (0x26423eb,7,3+width),(0x264330d,11,3+2*width),(0x2643648,11,3+2*width),
             (0x264456b,15,3+3*width),(0x26448aa,15,3+3*width),

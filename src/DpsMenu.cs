@@ -45,7 +45,7 @@ public unsafe partial class Mod {
         } else {
             var prior=previewOptions;
             bool enabled=previewEnabled;
-            if(Press(panelKeys[0])) previewEnabled=!previewEnabled;
+            if(settings.ShowDps && Press(panelKeys[0])) previewEnabled=!previewEnabled;
             if(Press(panelKeys[1])) previewOptions=previewOptions with {Targets=Math.Max(1,previewOptions.Targets-1)};
             if(Press(panelKeys[2])) previewOptions=previewOptions with {Targets=Math.Min(8,previewOptions.Targets+1)};
             if(Press(panelKeys[3])) previewOptions=previewOptions with {Defensive=!previewOptions.Defensive};

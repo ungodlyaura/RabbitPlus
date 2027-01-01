@@ -43,10 +43,10 @@ public unsafe partial class Mod {
             }
             ulong owner=0;
             if(settings.DiscordJoin && steamHost && room>0 && checkedLobby!=0 && now<=checkCapacity+1000 &&
-               (room==1 || joinable) && count<PartyLayout.Current.Slots && Matchmaking() is var api && api!=0)
+               (room==1 || joinable) && count<LobbyLimit && Matchmaking() is var api && api!=0)
                 owner=LobbyOwner(api,checkedLobby);
             var status=DiscordTransport.Activity(parts.Count==0?"Rabbit+":string.Join(" · ",parts),
-                state,settings.DiscordGithub,checkedLobby,owner,count,PartyLayout.Current.Slots);
+                state,settings.DiscordGithub,checkedLobby,owner,count,LobbyLimit);
             (discord??=new DiscordTransport(JoinLog)).Publish(status);
         } catch(Exception ex) { nextPresence=now+30000; StatWarning("Discord presence",ex); }
     }

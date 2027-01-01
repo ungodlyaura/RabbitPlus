@@ -1,5 +1,18 @@
 using RabbitSteel.ShopReroll;
 DiscordChecks.Run();
+var wireRules=new byte[CoopHeartbeat.LobbySize];
+var localOptions=new Settings {TeammateOpacity=75,DiscordJoin=false,NormalizeInput=true};
+Check(localOptions.LobbySize==0 && localOptions.LongPotions && !localOptions.HostDebug,"lobby defaults");
+for(uint size=0;size<=4;size++) for(int index=0;index<LobbyRules.Labels.Length;index++) {
+    uint rules=(size<<16)|(1u<<index);
+    CoopHeartbeat.EncodeLobby(wireRules,rules,true);
+    Check(CoopHeartbeat.TryLobby(wireRules,out var echoed,out var match) && match && echoed==rules,"host rule packet");
+    Check(!CoopHeartbeat.TryLobby(wireRules.AsSpan(0,7),out _,out _),"legacy heartbeat rejected");
+    LobbyRules.Apply(localOptions,rules);
+    Check(LobbyRules.Pack(localOptions)==rules,"host options roundtrip");
+    Check(localOptions.TeammateOpacity==75 && !localOptions.DiscordJoin && localOptions.NormalizeInput,"private controls remain local");
+}
+Check(!LobbyRules.Valid(5u<<16) && !LobbyRules.Valid(uint.MaxValue),"invalid lobby size");
 if(args.Contains("--party")) {
     var partyData=Environment.GetEnvironmentVariable("RABBIT_DATA")??throw new Exception("RABBIT_DATA required");
     PartyChecks.Run(ClassChecks.Kits(KitDps.ReadTemplates(partyData)));
@@ -172,6 +185,8 @@ Check(run.Restore(first) is {Gold:30,Character:4,Trinket:1,Ring:2,Rows:[[15,16],
 Check(run.Page(first)!.Chest==4,"only missed chests");
 bag.Clear();
 Check(run.RandomRewards(first,new Random(1),Grant) && bag.SequenceEqual([13L]) && run.Finish(first),"random remaining");
+run=new();run.Record(0,[1],[],[]);run.Record(1,[2],[],[]);run.Request(first,RewardMode.Random);run.SetPostBattle(true);bag.Clear();
+Check(run.RandomRewards(first,new Random(1),Grant,1) && bag.Count==1 && run.Page(first)?.Chest==1,"catch-up respects remaining capacity");
 var seen = new HashSet<long>();
 for (int seed=0; seed<250; seed++) {
     run = new();
@@ -205,6 +220,7 @@ try {
     settings.Chest=false;
     settings.Freeze=false;
     settings.Join=false;
+    settings.Reconnect=false;
     settings.Continue=false;
     settings.Save();
     Check(Settings.Load(dir.FullName) is {Flags:97,Capture:false,ShowDps:false},"config round trip");
@@ -244,6 +260,8 @@ Check(JoinFrame.Parse(new JoinFrame("stock",1,45,8,[3],Gold:12,Weapons:[],Potion
 foreach(var message in new CoopShopMessage[]{
     new(CoopShopAction.RefreshRequest,3,1,-1,123456),
     new(CoopShopAction.RefreshPaid,3,1,-1,123456),
+    new(CoopShopAction.FreezeRequest,4,2,-1,123456),
+    new(CoopShopAction.FrozenState,4,4,690,1),
     new(CoopShopAction.FreezeRequest,4,6,-1,123456),
     new(CoopShopAction.FrozenState,4,6,788,1),
     new(CoopShopAction.ChestOffer,2,2,123,4),

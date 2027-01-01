@@ -155,6 +155,11 @@ public unsafe partial class Mod {
     }
 
     private RValue* AwardChestLoot(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
+        if(argc==3 && !settings.UnlimitedLoot && argv[1]->ToLong(-1)==ChestRow && argv[0]->ToLong(-1) is >=0 and <PartyLayout.MaxSlots and var cappedPlayer &&
+           PartyLayout.Current.Contains((int)cappedPlayer) && gameRef?.TryGetTarget(out var cappedGame)==true &&
+           At(cappedGame!.FindValue(self,"rowSize"),PartyLayout.Current.Loot((int)cappedPlayer))>=6) {
+            originalChestClaims|=1<<(int)cappedPlayer; return result;
+        }
         if (displayedPage!=null && argc==3 && argv[1]->ToLong(-1)==ChestRow) return result;
         if(storeRoom && argc==3 && argv[1]->ToLong(-1)==StoreRow && argv[2]->ToLong(-1)==1) {
             // Repeated level purchases modify no offers. Keep the native RPC,

@@ -18,6 +18,9 @@ public unsafe partial class Mod {
         RValue* Filter(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
             var ret=input!.OriginalFunction(s,o,r,n,a);
             if(ret==null || !ret->ToBool() || s==null || n!=3) return ret;
+            if(boardOpen && boardPlayer>=0 && a[2]->ToLong(-1)==boardPlayer) {
+                *ret=new RValue(false);return ret;
+            }
             // scr_input_check_p(action, mode, player). Only filter held skill
             // checks. Preserve taps, releases, menu inputs and native key bindings.
             if(a[1]->ToLong(-1)!=2 || a[0]->ToLong(-1)<0 ||
@@ -65,7 +68,7 @@ public unsafe partial class Mod {
         RValue* Shield(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
             var ret=flag!.OriginalFunction(s,o,r,n,a);
             // Native ally damage checks flag 2 for the hit-absorbing shield.
-            if(loop>0 && ret!=null && n==3 && a[0]->ToLong(-1)==0 &&
+            if(loop>0 && settings.ProtectionLimits && ret!=null && n==3 && a[0]->ToLong(-1)==0 &&
                 a[1]->ToLong(-1) is >=0 and <PartyLayout.MaxSlots and var p && a[2]->ToLong() is 1 or 2 or 32) {
                 if((a[2]->ToLong()==2 && !limits.Protected((int)p)) || fatigue[p].Vulnerable(Tick(g)))
                     *ret=new RValue(false);
@@ -73,7 +76,7 @@ public unsafe partial class Mod {
             return ret;
         }
         RValue* Bonus(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
-            if(loop==0 || Origin(g,s) is not (>=0 and <PartyLayout.MaxSlots and var p)) return bonus!.OriginalFunction(s,o,r,n,a);
+            if(loop==0 || !settings.HalfGold || Origin(g,s) is not (>=0 and <PartyLayout.MaxSlots and var p)) return bonus!.OriginalFunction(s,o,r,n,a);
             var wallet=GetShopGold(g,p);
             long before=wallet==null?-1:wallet->ToLong(-1);
             var result=bonus!.OriginalFunction(s,o,r,n,a);
@@ -115,7 +118,7 @@ public unsafe partial class Mod {
             // opacity for stealth, the local rabbit and subsequent draw calls.
             RValue* ret;
             if(fade && n==4 && a[3]!=null) {
-                var opacity=new RValue(a[3]->ToDouble()*.25);
+                var opacity=new RValue(a[3]->ToDouble()*Math.Clamp(settings.TeammateOpacity,0,100)/100.0);
                 RValue** copy=stackalloc RValue*[4]{a[0],a[1],a[2],&opacity};
                 ret=draw!.OriginalFunction(s,o,r,n,copy);
             } else ret=draw!.OriginalFunction(s,o,r,n,a);

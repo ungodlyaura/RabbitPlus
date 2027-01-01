@@ -42,7 +42,8 @@ public unsafe partial class Mod : IMod {
     public void StartEx(IModLoaderV1 loader, IModConfigV1 modConfig) {
         loader.GetController<IReloadedHooks>()?.TryGetTarget(out partyHooks);
         settings = Settings.Load(((IModLoader)loader).GetModConfigDirectory(modConfig.ModId));
-        coopLobby.Features = settings.Flags;
+        coopLobby.ReadRules=()=>LobbyRules.Pack(settings);
+        coopLobby.AcceptRules=ApplyHostRules;
         gameRef = loader.GetController<IRNSReloaded>();
         logger = loader.GetLogger();
         StartJoinLog();
@@ -70,6 +71,8 @@ public unsafe partial class Mod : IMod {
         purchaseSound = game.ExecuteCodeFunction("asset_get_index", [new RValue("sound_purchase")]) ?? new RValue(-1);
         InitExpandedRows(game);
         InitNormalizedInput(game);
+        InitLobbyOptions(game);
+        InitPotions(game);
         game.addScriptHook("scr_logodeco_draw",DrawTitlePlus,out logoHook);
         InitSkillFreeze(game);
         InitChestReroll(game);
@@ -130,10 +133,12 @@ public unsafe partial class Mod : IMod {
         stockOther = other;
         stockInstanceId = self == null ? -1 : self->ID;
         PrepareFreezeForStock();
+        pricedSlots=0;
         capturedOffers = [];
         try {
             var ret = populateHook!.OriginalFunction(self, other, result, argc, argv);
             currentOffers = capturedOffers.ToArray();
+            if(gameRef?.TryGetTarget(out var pricing)==true) PricePotions(pricing!,self,currentOffers);
             if(!rerollingShop && gameRef?.TryGetTarget(out var shopRuntime)==true) {
                 populatedNotch=CurrentShop(shopRuntime!);
                 shelfCount=-1; soloRestored=false; nextShelfPoll=0;

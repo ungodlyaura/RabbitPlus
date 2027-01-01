@@ -25,7 +25,7 @@ internal sealed record RunCheckpoint(int Format,SavedRoute Route,SavedPlayer[] P
     string[] Treasure,string[] Encounters,string Sequence,SavedFreeze[] Frozen,SavedScore[]? Scores=null,SavedShelf[]? Shelves=null) {
     internal static Action<string>? Log {get;set;}
     public bool Valid(PartyLayout? layout=null) => Format==1 && Route!=null && Route.Valid() && History is {Guests:not null,Chests:not null,Rolls:not null} &&
-        (Scores==null || Scores.All(x=>x!=null && x.Total.Valid)) && Frozen!=null && Frozen.All(x=>x!=null && x.Slot is >=5 and <=8 && x.Item is >=0 and <65536 && double.IsFinite(x.Price)) &&
+        (Scores==null || Scores.All(x=>x!=null && x.Total.Valid)) && Frozen!=null && Frozen.All(x=>x!=null && x.Slot is >=2 and <=8 && x.Item is >=0 and <65536 && double.IsFinite(x.Price)) &&
         (Shelves==null || Shelves.All(x=>x!=null && x.Valid())) && Treasure!=null && Encounters!=null && Sequence!=null &&
         Players?.Select(x=>x?.Id).Distinct().Count()==Players?.Length &&
         Players is {Length:>0} && Players.Length<=(layout??PartyLayout.Current).Slots && Players.All(x=>x?.Stock?.Rows is {Length:4} &&

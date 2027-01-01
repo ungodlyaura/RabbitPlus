@@ -17,7 +17,7 @@ public unsafe partial class Mod {
     private void InitEndless(IRNSReloaded g) {
         InitHeldSkills(g);
         InitRabbitDraw(g);
-        if(!settings.Endless) return;
+
         InitLoopLimits(g);
         if(!g.addScriptHook("scr_runmenu_victory_setup",VictoryMenu,out victoryMenuHook) ||
            !g.addScriptHook("scr_runmenu_midrun_setup",MidrunMenu,out midrunMenuHook) ||
@@ -46,7 +46,7 @@ public unsafe partial class Mod {
         if(g.addScriptHook("scr_char_update_forcedmarch",Move,out march)) supportHooks.Add(march!);
     }
     private void CheckFatigue(IRNSReloaded g,CInstance* s) {
-        if(loop==0 || Origin(g,s) is not (>=0 and <PartyLayout.MaxSlots and var p)) return;
+        if(loop==0 || !settings.ProtectionLimits || Origin(g,s) is not (>=0 and <PartyLayout.MaxSlots and var p)) return;
         var f=fatigue[p];
         long now=Tick(g), prior=f.Until;
         bool immune=Metric(g,s,"hitInvuln")>0;

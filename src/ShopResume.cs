@@ -67,7 +67,7 @@ public unsafe partial class Mod {
                 int slot=ice.Slot;
                 stock.Items[slot]=ice.Item;
                 stock.Fields[0][slot]=new RValue(ice.Price);
-                stock.Fields[4][slot]=new RValue(true);
+                stock.Fields[4][slot]=new RValue(slot>=FirstUpgrade);
                 if(ice.UpgradeBin!=long.MinValue) stock.Fields[5][slot]=new RValue(ice.UpgradeBin);
                 if(ice.UpgradeIndex!=long.MinValue) stock.Fields[6][slot]=new RValue(ice.UpgradeIndex);
             }

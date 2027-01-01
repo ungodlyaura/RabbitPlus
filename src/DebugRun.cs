@@ -19,8 +19,7 @@ public unsafe partial class Mod {
     private DebugOption[] debugLoot=[];
 
     private bool DebugSolo(IRNSReloaded g) =>
-        !steamClient && !steamHost && !hostController && !clientController && !coopLobby.IsReady &&
-        coopLobby.RemoteClients.Count==0 && DebugNumber(Cell(g.FindGlobalValue("playerNum"),0))==1 && CurrentShop(g)>0 &&
+        !steamClient && !clientController && (settings.HostDebug || (!steamHost && !hostController && !coopLobby.IsReady && coopLobby.RemoteClients.Count==0)) && DebugNumber(Cell(g.FindGlobalValue("playerNum"),0))>=1 && CurrentShop(g)>0 &&
         !voting && !loopPending && carryParty==null && resume==null && remoteRoute==null &&
         entering==null && runInventory!=null && runInventoryId==debugInventory &&
         g.ExecuteCodeFunction("instance_exists",[(double)runInventoryId])?.ToBool()==true;

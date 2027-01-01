@@ -58,10 +58,8 @@ public unsafe partial class Mod {
     }
     private void ToggleNormalize(IRNSReloaded g,CInstance* button) {
         settings.NormalizeInput=!settings.NormalizeInput;
-        try { settings.Save(); }
-        catch(Exception ex) {
+        if (!SaveOptions()) {
             settings.NormalizeInput=!settings.NormalizeInput;
-            StatWarning("saving input preference",ex);
             return;
         }
         inputChoice.Reset();

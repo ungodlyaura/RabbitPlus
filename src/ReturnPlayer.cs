@@ -46,7 +46,7 @@ public unsafe partial class Mod {
     }
 
     private void RestoreOwnership(IRNSReloaded g) {
-        if (!battleRoom || battleCleared || postBattle || !coopLobby.IsReady) return;
+        if (!settings.Reconnect || !battleRoom || battleCleared || postBattle || !coopLobby.IsReady) return;
         if (hostController) {
             foreach (var (id,old) in occupants.ToArray()) {
                 var client=coopLobby.ClientId(id.Steam);

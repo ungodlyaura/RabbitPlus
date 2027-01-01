@@ -103,9 +103,9 @@ internal sealed class RunHistory {
         return Commit(id, page, item, grant);
     }
 
-    public bool RandomRewards(RabbitId id, Random rng, Func<long, PlayerSnapshot?> grant) {
+    public bool RandomRewards(RabbitId id, Random rng, Func<long, PlayerSnapshot?> grant, int remaining=int.MaxValue) {
         if (Active != id || waiting.Peek().Mode != RewardMode.Random) return false;
-        while (Page(id) is { } page)
+        while (remaining-- > 0 && Page(id) is { } page)
             if (!Commit(id, page, page.Items[rng.Next(page.Items.Length)], grant)) return false;
         return true;
     }

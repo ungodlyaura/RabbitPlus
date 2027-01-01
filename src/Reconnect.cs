@@ -32,6 +32,9 @@ public unsafe partial class Mod {
         var requested=g.ExecuteCodeFunction("ds_map_find_value",[*map,field])?.ToLong(-1)??-1;
         var saved=history.Character(id);
         JoinLog($"character request client={client->ToLong(-1)} local={id.Local} saved={saved} requested={requested}");
+        if(inRun && !(saved<0?settings.Join:settings.Reconnect)) {
+            JoinLog($"character denied by lobby rules returning={saved>=0}"); return false;
+        }
         if (saved<0) return ValidClass(g,requested);
         if (!ValidClass(g,saved)) return false;
         if(palettes.TryGetValue(id,out var original) && original is >=0 and <65536)

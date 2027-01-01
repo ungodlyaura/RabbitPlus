@@ -81,7 +81,7 @@ public unsafe partial class Mod {
         }
         PartyLayout.Current=new PartyLayout(width);
         *cap=new RValue((double)width);
-        *limit=new RValue((double)width);
+        *limit=new RValue((double)LobbyLimit);
         JoinLog($"allocated party width={width}");
         foreach(var name in new[]{
             "player","playerBaseStat","playerCharId","playerColor","playerColorBase",

@@ -16,6 +16,9 @@ public unsafe partial class Mod {
     }
 
     private RValue* PackCoopStore(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
+        // Native replication can happen before the populate call returns.
+        if (capturedOffers is {} stock && gameRef?.TryGetTarget(out var g)==true)
+            PricePotions(g!,stockSelf,stock);
         if (!coopLobby.IsReady && capturedOffers is { } offers)
             RestoreFrozenPrice(stockSelf, offers);
         return packStoreHook!.OriginalFunction(self, other, result, argc, argv);
@@ -79,7 +82,7 @@ public unsafe partial class Mod {
 
     private void TogglePersonalFreeze(IRNSReloaded game, int player, int slot) {
         var inventory = visibleShopInventory != null ? visibleShopInventory : stockSelf;
-        if (inventory == null || slot is < FirstUpgrade or > LastUpgrade) return;
+        if (inventory == null || slot is < FirstFreezable or > LastUpgrade) return;
         BeginPersonalShop(game, inventory);
         if (!personalStock.TryGetValue(player, out var stock) || stock.Items[slot] < 0) return;
         var item = stock.Items[slot];

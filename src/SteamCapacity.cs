@@ -15,10 +15,10 @@ public unsafe partial class Mod {
     private long checkCapacity;
     private ulong checkedLobby;
     private void MaintainCapacity(IRNSReloaded g,CInstance* controller,bool host) {
-        int width=PartyLayout.Current.Slots;
-        if(width<=4) return;
+        int width=LobbyLimit;
+        if(!host && localRules==null) return;
         var limit=g.FindGlobalValue("playerLimit");
-        if(limit!=null && limit->ToLong()<width) *limit=new RValue((double)width);
+        if(limit!=null && limit->ToLong()!=width) *limit=new RValue((double)width);
         if(!host || Environment.TickCount64<checkCapacity || Number(g,"steamMode")<=0) return;
         checkCapacity=Environment.TickCount64+3000;
         try {
@@ -33,8 +33,8 @@ public unsafe partial class Mod {
             var api=Matchmaking();
             if(api==0) return;
             int before=MemberLimit(api,id);
-            if(before>0 && before<width) SetMemberLimit(api,id,width);
-            if(id!=checkedLobby || before>0 && before<width)
+            if(before>0 && before!=width) SetMemberLimit(api,id,width);
+            if(id!=checkedLobby || before>0 && before!=width)
                 JoinLog($"Steam lobby capacity before={before} now={MemberLimit(api,id)} playerLimit={Number(g,"playerLimit")}");
             checkedLobby=id;
         } catch(Exception ex) { StatWarning("Steam lobby capacity",ex); checkedLobby=0; checkCapacity=long.MaxValue; }

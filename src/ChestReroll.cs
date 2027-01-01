@@ -99,7 +99,7 @@ public unsafe partial class Mod {
 
         var items = new List<long>();
         int scene=CurrentShop(game);
-        bool opening=loop==0 && history.IsOpeningChest(scene) &&
+        bool opening=settings.BigChest && loop==0 && history.IsOpeningChest(scene) &&
             (game.utils.GetNumPlayers()==1 || coopLobby.IsReady && coopChestSupported);
         var pool=Pool(game,opening);
         var draw=opening?LootRerollOffers.Draw(pool,LootRerollOffers.MaxItems,Random.Shared):[];
@@ -116,7 +116,7 @@ public unsafe partial class Mod {
         if (items.Count is < 1 or > 5 || items.Any(item => item < 0)) return ret;
 
         bool shared=loop==0 && coopChestSupported && coopLobby.IsReady && game.utils.GetNumPlayers()>1;
-        if(opening) items=draw.Take(shared?10:2*items.Count).ToList();
+        if(opening) items=draw.ToList();
         else if(shared && ChestRerolls && items.Count<5)
             items=CompleteNativeChest(game,items.ToArray()).ToList();
         long[] replacements = [];

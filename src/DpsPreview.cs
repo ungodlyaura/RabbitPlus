@@ -10,7 +10,7 @@ public unsafe partial class Mod {
     private readonly Dictionary<(int,int),Attack> attackData=new();
     private readonly ForecastQueue predictions=new();
     private bool previewEnabled;
-    private Scenario previewOptions=Scenario.Standard with { Seconds=30 };
+    private Scenario previewOptions=Scenario.Standard with { Seconds=30, Outgoing=true };
     private readonly Dictionary<(int Player,int Id,int Rank,int Row),(long Until,string Text)> recentHints=new();
     private int previewLog,potionLog;
     private readonly Dictionary<int,(int Inventory,long Until,PlayerSnapshot Stock)> kitCache=new();

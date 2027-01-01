@@ -4,8 +4,21 @@ namespace RabbitSteel.ShopReroll;
 
 internal static class CoopHeartbeat {
     private const uint Magic = 0x43535252;
-    private const byte Version = 33;
+    private const byte Version = 34;
     public const int Size = 7;
+    public const int LobbySize = Size+sizeof(uint);
+    public static void EncodeLobby(Span<byte> packet, uint rules, bool ready) {
+        Encode(packet,0,ready);
+        BinaryPrimitives.WriteUInt32LittleEndian(packet[Size..],rules);
+    }
+    public static bool TryLobby(ReadOnlySpan<byte> packet,out uint rules,out bool ready) {
+        rules=0;ready=false;
+        if(packet.Length!=LobbySize || !TryDecode(packet[..Size],0,out var flag)) return false;
+        uint bits=BinaryPrimitives.ReadUInt32LittleEndian(packet[Size..]);
+        if(!LobbyRules.Valid(bits))return false;
+        rules=bits;ready=flag;
+        return true;
+    }
 
     public static void Encode(Span<byte> packet, byte features, bool ready) {
         BinaryPrimitives.WriteUInt32LittleEndian(packet, Magic);
@@ -62,8 +75,8 @@ internal readonly record struct CoopShopMessage(CoopShopAction Action, int Shop,
         var sequence = BinaryPrimitives.ReadInt64LittleEndian(packet[22..]);
         if (shop < 0 || sequence < 0) return false;
         var valid = action switch {
-            CoopShopAction.FreezeRequest => slot is >= 5 and <= 8 && item == -1 && sequence > 0,
-            CoopShopAction.FrozenState => (slot == -1 && item == -1) || (slot is >= 5 and <= 8 && item >= 0),
+            CoopShopAction.FreezeRequest => slot is >= 2 and <= 8 && item == -1 && sequence > 0,
+            CoopShopAction.FrozenState => (slot == -1 && item == -1) || (slot is >= 2 and <= 8 && item >= 0),
             CoopShopAction.PersonalStock => slot>=0 && slot<100*layout.Slots &&
                 (slot % 100 < 72 || slot % 100 == 99) && sequence > 0,
             CoopShopAction.ChestOffer or CoopShopAction.ChestInitial =>

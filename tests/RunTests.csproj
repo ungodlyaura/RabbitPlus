@@ -25,6 +25,7 @@
     <Compile Include="../src/StockDelivery.cs" />
     <Compile Include="../src/JoinArchive.cs" />
     <Compile Include="../src/Settings.cs" />
+    <Compile Include="../src/LobbyRules.cs" />
     <Compile Include="../src/MenuOrder.cs" />
     <PackageReference Include="Reloaded.Mod.Interfaces" Version="2.4.0" />
   </ItemGroup>

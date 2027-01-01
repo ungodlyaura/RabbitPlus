@@ -518,8 +518,12 @@ public unsafe partial class Mod {
             PublishStock(g,player,after);
             return after;
         }
-        if (settings.Rewards==RewardMode.Random) {
-            if (!history.RandomRewards(active,Random.Shared,Grant)) { WarnJoin("random grant failed"); return; }
+        int remaining=settings.UnlimitedLoot?int.MaxValue:Math.Max(0,6-(int)At(g.FindValue(inv,"rowSize"),PartyLayout.Current.Loot(player)));
+        if(remaining==0) {
+            history.Cancel(active);
+            choice=null;
+        } else if (settings.Rewards==RewardMode.Random) {
+            if (!history.RandomRewards(active,Random.Shared,Grant,remaining)) { WarnJoin("random grant failed"); return; }
         } else if (choice is { } pick && history.Page(active) is { } current) {
             choice=null;
             holdUntil=now+90000;
@@ -528,6 +532,8 @@ public unsafe partial class Mod {
             JoinLog($"chest={current.Chest} choice={pick.Choice} accepted={ok}");
             sentPage=null;
         }
+        if(!settings.UnlimitedLoot && At(g.FindValue(inv,"rowSize"),PartyLayout.Current.Loot(player))>=6)
+            history.Cancel(active);
         if (history.Page(active) is { } page) {
             if (sentPage==null || now>=resendPage) {
                 sentPage??=new("page",page.Chest,++serial,player,page.Items,Alternate:page.Alternate,CanReroll:page.CanReroll);

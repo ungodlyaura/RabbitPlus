@@ -8,6 +8,7 @@ public unsafe partial class Mod {
     private const int StoreRow = 2;
     private const int FreezeKey = 70; // F
     private const int FreezeGamepadButton = 32780; // GameMaker gp_stickr
+    private const int FirstFreezable=2;
     private const int FirstUpgrade = 5;
     private const int LastUpgrade = 8;
     private const int MarkerBlue = 0xFFAC49; // GameMaker stores color as BGR.
@@ -29,8 +30,8 @@ public unsafe partial class Mod {
         game.addScriptHook("scr_itemsys_draw_itemsparkles", DrawShopSparkles, out sparkleHook);
         game.addScriptHook("scr_draw_bubble_number", DrawPriceBubble, out numberBubbleHook);
         game.addScriptHook("scr_draw_bubble_weapontype", DrawTypeBubble, out typeBubbleHook);
-        freezeHint = new RValue("Freeze upgrade");
-        unfreezeHint = new RValue("Unfreeze upgrade");
+        freezeHint = new RValue("Freeze item");
+        unfreezeHint = new RValue("Unfreeze item");
         freezeKeyLabel = new RValue("F");
         coopFreezeKeyLabel = new RValue("G");
         freezeGamepadLabel = new RValue("R3");
@@ -126,11 +127,11 @@ public unsafe partial class Mod {
 
         var row = PlayerSelection(game, self, "highlightRow", player);
         var slot = row == StoreRow ? PlayerSelection(game, self, "highlightSlot", player) : -1;
-        var nativeUpgradeSelected = slot is >= FirstUpgrade and <= LastUpgrade;
+        var nativeUpgradeSelected = slot is >= FirstFreezable and <= LastUpgrade;
         if (!nativeUpgradeSelected) {
             var cursorX = game.ExecuteCodeFunction("device_mouse_x_to_gui", [new RValue(0.0)])?.ToDouble();
             var cursorY = game.ExecuteCodeFunction("device_mouse_y_to_gui", [new RValue(0.0)])?.ToDouble();
-            for (var i = FirstUpgrade; i <= LastUpgrade; i++) {
+            for (var i = FirstFreezable; i <= LastUpgrade; i++) {
                 if (upgradeCenters[i] is { } target && Math.Abs((cursorX ?? -999) - target.X) <= 52 &&
                     Math.Abs((cursorY ?? -999) - target.Y) <= 52) {
                     slot = i;
@@ -139,7 +140,7 @@ public unsafe partial class Mod {
             }
         }
 
-        selectedUpgrade = slot is >= FirstUpgrade and <= LastUpgrade &&
+        selectedUpgrade = slot is >= FirstFreezable and <= LastUpgrade &&
             upgradeCenters[slot] != null ? (int)slot : -1;
         if (selectedUpgrade < 0 || (!pressed && !(nativeUpgradeSelected && FreezeGamepadPressed(game)))) return;
         if (coopLobby.IsReady && game.utils.GetNumPlayers() > 1) {
@@ -151,7 +152,7 @@ public unsafe partial class Mod {
     }
 
     private void ToggleFrozenUpgrade(IRNSReloaded game, CInstance* self, int slot) {
-        if (slot is < FirstUpgrade or > LastUpgrade || slot >= currentOffers.Length) return;
+        if (slot is < FirstFreezable or > LastUpgrade || slot >= currentOffers.Length) return;
         var prices = game.FindValue(self, "storeSlotCost");
         var price = prices == null ? null : prices->Get((int)slot);
         if (price == null || price->Type != RValueType.Real) return;
@@ -167,7 +168,7 @@ public unsafe partial class Mod {
             ReadUpgradeField(game, self, "storeSlotUpgradeBin", slot),
             ReadUpgradeField(game, self, "storeSlotUpgradeInd", slot), Carry: true);
         SaveSoloShelf(game,self);
-        logger.PrintMessage($"Rabbit+: upgrade {item} frozen for the next shop.", logger.ColorGreen);
+        logger.PrintMessage($"Rabbit+: offer {item} frozen for the next shop.", logger.ColorGreen);
         PublishFrozenUpgrade(game);
     }
 
@@ -225,7 +226,7 @@ public unsafe partial class Mod {
         if (!shopOpen || argc != 5 || argv[3]->ToLong(-1) != StoreRow)
             return drawItemHook!.OriginalFunction(self, other, result, argc, argv);
         var slot = argv[4]->ToLong(-1);
-        if (slot is < FirstUpgrade or > LastUpgrade)
+        if (slot is < FirstFreezable or > LastUpgrade)
             return drawItemHook!.OriginalFunction(self, other, result, argc, argv);
 
         var x = argv[1]->ToDouble();
@@ -261,7 +262,7 @@ public unsafe partial class Mod {
     }
 
     private void DrawFreezeHint(IRNSReloaded game, CInstance* exitButton) {
-        if (selectedUpgrade < 0) return;
+        if (!settings.Freeze || selectedUpgrade < 0) return;
         var color = game.ExecuteCodeFunction("draw_get_color", []);
         var alpha = game.ExecuteCodeFunction("draw_get_alpha", []);
         var align = game.ExecuteCodeFunction("draw_get_halign", []);

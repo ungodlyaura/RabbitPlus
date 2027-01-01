@@ -14,10 +14,16 @@ public unsafe partial class Mod {
         if(loop>0 && eventName!=null) ObserveTimingEvent(game!,args.Self,eventName);
         switch (eventName) {
             case "gml_Object_obj_mouse_display_Draw_75":
+                try { DrawLobbySettings(game!); } catch(Exception e) { boardOpen=false; StatWarning("lobby settings",e); }
+                if(boardOpen) return;
                 DebugPanel(game!);
                 try { EndlessHud(game!); } catch(Exception ex) { StatWarning("endless HUD",ex); }
                 try { PreviewPanel(game!); DrawInventoryDps(game!); } catch(Exception e) { previewMenu=false; StatWarning("DPS panel",e); }
                 return;
+            case "gml_Object_obj_notchExStartTraining_Step_0":
+            case "gml_Object_obj_notchExToybox_Step_0":
+            case "gml_Object_obj_notchExStart_Step_0":
+                lobbyFrame=Environment.TickCount64; return;
             case "gml_Object_obj_notchExDefeat_Create_0":
                 ResetDebug(game!);
                 voting=loopPending=false;
@@ -83,7 +89,7 @@ public unsafe partial class Mod {
                 }
                 return;
             case "gml_Object_obj_itemExpGold_Step_0":
-                if(loop>0) ScaleReward(game!,args.Self);
+                if(loop>0 && settings.HalfGold) ScaleReward(game!,args.Self);
                 return;
             case "gml_Object_obj_ally_Step_0":
                 if (joinHooks && (hostController || clientController)) ObserveAlly(game!,args.Self);
@@ -137,6 +143,7 @@ public unsafe partial class Mod {
                 }
                 return;
             case "gml_Object_obj_notchExStart_CleanUp_0":
+                lobbyFrame=0; boardOpen=false;
                 if (joinHooks && (hostController || clientController)) {
                     inRun=true;
                     joinable=false;
@@ -226,6 +233,7 @@ public unsafe partial class Mod {
                 }
                 hostController=clientController=false;
                 coopLobby.Disconnect();
+                RestoreLocalRules();
                 lastCoopRequest.Clear();
                 lastCoopReceipt = 0;
                 break;
@@ -316,7 +324,8 @@ internal sealed unsafe class SteamCoopLobby {
     public Action<string>? Diagnostic;
     private long nextMismatch;
     private PartyLayout packetLayout=PartyLayout.Native;
-    public byte Features { get; set; }
+    public Func<uint> ReadRules=()=>0;
+    public Action<uint>? AcceptRules;
     public bool IsReady { get; private set; }
     public long ClientId(ulong sender) => mappedClients.GetValueOrDefault(sender, -1);
     public bool IsHost => host != 0 && host == localPeer;
@@ -462,7 +471,14 @@ internal sealed unsafe class SteamCoopLobby {
                 if(whole==null) continue;
                 packet=whole;
             }
-            if (CoopHeartbeat.TryDecode(packet, Features, out var ready)) {
+            if (CoopHeartbeat.TryLobby(packet,out uint rules,out bool ready)) {
+                if(!IsHost && sender==host && rules!=ReadRules()) AcceptRules?.Invoke(rules);
+                if(IsHost && rules!=ReadRules()) {
+                    SendHeartbeat(network,sender,false);
+                    heartbeats.Remove(sender);
+                    SetReady(false);
+                    continue;
+                }
                 heartbeats[sender] = now;
                 if (sender == host) SetReady(ready);
             } else if (IsReady && WasSeenRecently(sender, now) && CoopShopMessage.TryDecode(packet, out var message,packetLayout) &&
@@ -474,8 +490,8 @@ internal sealed unsafe class SteamCoopLobby {
             } else if (packet.Length>10 && packet[0]=='{' && now>=nextMismatch) {
                 Diagnostic?.Invoke($"ignored join frame bytes={packet.Length} host={IsHost} ready={IsReady} recent={WasSeenRecently(sender,now)}");
                 nextMismatch=now+5000;
-            } else if (packet.Length is 6 or 7 && now>=nextMismatch) {
-                Diagnostic?.Invoke($"heartbeat mismatch remote protocol={packet[4]} settings={(packet.Length==7?packet[6]:-1)} local settings={Features}");
+            } else if (packet.Length is 6 or 7 or CoopHeartbeat.LobbySize && now>=nextMismatch) {
+                Diagnostic?.Invoke($"heartbeat mismatch remote protocol={packet[4]} bytes={packet.Length} local rules={ReadRules():X}");
                 nextMismatch=now+10000;
             }
         }
@@ -529,8 +545,8 @@ internal sealed unsafe class SteamCoopLobby {
     }
 
     private void SendHeartbeat(nint network, ulong peer, bool ready) {
-        Span<byte> packet = stackalloc byte[CoopHeartbeat.Size];
-        CoopHeartbeat.Encode(packet, Features, ready);
+        Span<byte> packet = stackalloc byte[CoopHeartbeat.LobbySize];
+        CoopHeartbeat.EncodeLobby(packet,ReadRules(),ready);
         fixed (byte* data = packet)
             if(!SendPacket(network, peer, data, (uint)packet.Length, heartbeats.ContainsKey(peer)?0:Reliable, Channel)) Failed("heartbeat",packet.Length);
     }
