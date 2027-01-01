@@ -77,6 +77,27 @@ public unsafe partial class Mod {
         for(int i=table->ArrayLength();i<=width;i++) table->ArrayPush([native]);
         JoinLog($"chest party table entries={table->ArrayLength()} max={width}");
     }
+    // scr_allyremove_swap reads both [team][player][move] arrays even for
+    // players who never bought a gem. Initialize the rows before any spawn,
+    // while the last native row still contains the game's own defaults.
+    private void ExpandWeaponTables(IRNSReloaded g,int width) {
+        foreach(string name in new[]{"weapTypeHbId","weapTypeElm"}) {
+            var allies=Cell(g.FindGlobalValue(name),0);
+            int count=allies!=null && allies->Type==RValueType.Array ? allies->ArrayLength() : 0;
+            var template=Cell(allies,count-1);
+            if(count>width) continue;
+            if(count<4 || template==null || template->Type!=RValueType.Array || template->ArrayLength()<4) {
+                JoinLog($"weapon table unavailable {name} rows={count}");
+                continue;
+            }
+            // ArrayPush can relocate its entries. Never keep a pointer to
+            // the old row, and don't share one player's gem array with another.
+            var defaults=*template;
+            for(int p=count;p<=width;p++) allies->ArrayPush([CopySlot(defaults)]);
+            JoinLog($"weapon table {name} rows={count}->{allies->ArrayLength()}");
+        }
+    }
+
     private void PrepareExpandedGlobals(IRNSReloaded g) {
         var cap=Cell(g.FindGlobalValue("playerMax"),0);
         var limit=g.FindGlobalValue("playerLimit");
@@ -96,6 +117,7 @@ public unsafe partial class Mod {
         *cap=new RValue((double)width);
         *limit=new RValue((double)LobbyLimit);
         JoinLog($"allocated party width={width}");
+        ExpandWeaponTables(g,width);
         foreach(var name in new[]{
             "player","playerBaseStat","playerCharId","playerColor","playerColorBase",
             "playerColorBlur","playerColorDark","playerColorFade","playerColorSat","playerGcdLastClicked",
