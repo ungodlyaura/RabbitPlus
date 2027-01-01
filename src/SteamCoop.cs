@@ -137,6 +137,7 @@ public unsafe partial class Mod {
             case "gml_Object_obj_notchExBattle_Step_0":
             case "gml_Object_obj_notchExLoot_Step_0":
                 if (completedEntry!=null) RestoreCompletedRoom(game!,args.Self);
+                else if(lootRoom && bootstrapNotch>=0) FinishSpectatorChest(game!,args.Self);
                 return;
             case "gml_Object_obj_notchExLoot_Create_0":
                 lootRoom=true; warmType=-1;

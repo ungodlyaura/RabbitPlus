@@ -6,6 +6,24 @@ namespace RabbitSteel.ShopReroll;
 public unsafe partial class Mod {
     private bool battleRoom,lootRoom,storeRoom,lootClosed,refreshPorts;
     private JoinFrame? completedEntry;
+    // A spectator joining an open roll never receives its native close
+    // callback. Wait for the host to finish, including roster compaction.
+    private void FinishSpectatorChest(IRNSReloaded g,CInstance* room) {
+        if(!clientController || !lootRoom || lootClosed || nativeChestOpen || displayedPage!=null ||
+           pendingChestReroll || !coopLobby.IsReady || phase is not {Late:true,Loot:true,Finished:true,Free:true,Removing:0} f ||
+           f.Notch!=bootstrapNotch || f.Notch!=CurrentShop(g) || f.Scene<0 ||
+           f.Recipient!=Number(g,"clientOwnId") || f.Party!=g.utils.GetNumPlayers() ||
+           RemovalMask(g)!=0 || Number(g,"uiState")!=3) return;
+        var asset=g.ExecuteCodeFunction("asset_get_index",[new RValue("obj_proceedArea")]);
+        if(asset is {} exit && g.ExecuteCodeFunction("instance_exists",[exit])?.ToBool()==true) {
+            lootClosed=true;
+            JoinLog($"spectator chest already has exit notch={f.Notch}");
+            return;
+        }
+        completedEntry=f;
+        RestoreCompletedRoom(g,room);
+        JoinLog($"spectator chest closed with host notch={f.Notch} party={f.Party}");
+    }
     private long rosterChanged;
     private int observedCount=-1,observedRemoval=-1;
     private JoinFrame? entering;

@@ -46,6 +46,8 @@ public unsafe partial class Mod {
 
 
     private void ResetTransfers() {
+        legacyWideHotbar=false;
+        admissionHand=null;
         known.Clear(); pendingGuests.Clear(); restored.Clear(); incoming.Clear(); ResetDelivery(); appliedStock.Clear(); refreshPorts=false;
         lockedClass=-1;
         freshAdmissions.Clear(); spawnWaitUntil=0; pickerSteps.Clear(); pickerPulse=0;
@@ -427,6 +429,8 @@ public unsafe partial class Mod {
         nextTransfer=now+200;
         try { SyncChestHands(g,inv,now); } catch(Exception ex) { StatWarning("chest hands",ex); }
         if (!coopLobby.IsHost) {
+            if(legacyWideHotbar) RepairLegacyLayout(g);
+            VerifyAdmissionHand(g,inv,now);
             if(incoming.Count==0) return;
             int removing=RemovalMask(g);
             foreach(var (p,f) in incoming.ToArray()) {
@@ -453,6 +457,11 @@ public unsafe partial class Mod {
                 }
                 incoming.Remove(p);
                 appliedStock[p]=f.Ticket;
+                if(f.Notch==bootstrapNotch && lootRoom && f.Items is {Length:>0} &&
+                   owners!=null && owners[p]==Number(g,"clientOwnId") && LocalShopPlayer(g,inv)==p) {
+                    admissionHand=f;
+                    checkHandAt=now+900;
+                }
                 coopLobby.SendJoin(new("applied",f.Notch,f.Ticket,p));
                 JoinLog($"stock applied p={p} hand={f.Items!.Length} ticket={f.Ticket}");
             }

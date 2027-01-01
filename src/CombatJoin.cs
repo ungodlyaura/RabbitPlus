@@ -8,6 +8,20 @@ public unsafe partial class Mod {
     private static readonly string CombatBuild=typeof(Mod).Assembly.GetName().Version?.ToString(3)??"unknown";
     private int netAttackPlayer=-1,netAttackSlot=-1,netAttackLength=-1;
     private long nextBadAttackLog;
+    private bool legacyWideHotbar;
+    // Older builds allocated 1 portrait, 4 moves, 24 loot and 9 potions.
+    // Infer that layout only if an out-of-range ID lands on the sender's
+    // weapon row. Other older hosts can have a different layout.
+    private void RepairLegacyLayout(IRNSReloaded g) {
+        if(!legacyWideHotbar || !clientController || !lootRoom || !lootClosed || nativeChestOpen ||
+           displayedPage!=null || pendingChestReroll || shopOpen || Number(g,"uiState")!=3 ||
+           phase is not {LootSlots:0,PotionSlots:0,Removing:0} f || RemovalMask(g)!=0 ||
+           g.utils.GetNumPlayers()!=f.Party || !coopLobby.IsReady) return;
+        if(MatchEntryHotbar(g,f with {LootSlots=24,PotionSlots=9})) {
+            legacyWideHotbar=false;
+            JoinLog("matched legacy host hotbar after confirmed wide weapon ID");
+        }
+    }
 
     // Attack packets identify a hotbar entry by its flat index. Even a
     // spectator needs the same number of EMPTY slots as the host.
@@ -44,6 +58,9 @@ public unsafe partial class Mod {
             // Use its native no-source path on stale or out-of-range IDs.
             var entry=id>=0 && id<length?table->Get(id):null;
             if(id>=0 && (entry==null || entry->Type==RValueType.Undefined)) {
+                if(clientController && phase is {LootSlots:0,PotionSlots:0} && p>0 &&
+                   p<g.utils.GetNumPlayers() && id>=length && id-38*p is >=1 and <=4)
+                    legacyWideHotbar=true;
                 Assign(g,s,"hbId",new RValue(-1.0));
                 long now=Environment.TickCount64;
                 if(now>=nextBadAttackLog) {

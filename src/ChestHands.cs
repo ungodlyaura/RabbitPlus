@@ -7,6 +7,34 @@ public unsafe partial class Mod {
     private readonly StockDelivery handDelivery=new();
     private readonly Dictionary<int,JoinFrame> pendingHands=[];
     private int handRoom=-1,sentHands;
+    private JoinFrame? admissionHand;
+    private long checkHandAt;
+
+    // Native spawn setup can finish after the first inventory acknowledgement.
+    // Recheck just the local hand, never replay HP, currency or potion state.
+    private void VerifyAdmissionHand(IRNSReloaded g,CInstance* inv,long now) {
+        if(admissionHand is not {} f || now<checkHandAt) return;
+        int p=f.Player,room=CurrentShop(g);
+        if(room!=f.Notch || !lootRoom || f.Items==null || appliedStock.GetValueOrDefault(p)!=f.Ticket) {
+            admissionHand=null; return;
+        }
+        if(!lootClosed || nativeChestOpen || displayedPage!=null || pendingChestReroll ||
+           incoming.ContainsKey(p) || RemovalMask(g)!=0) return;
+        if(!RosterRules.Matches(f.Owners,NativeOwners(g),p) || LocalShopPlayer(g,inv)!=p ||
+           Snapshot(g,inv,p) is not {} before || before.Character!=f.Character) {
+            admissionHand=null; return;
+        }
+        var missing=RosterRules.MissingCopies(f.Items,before.Rows[2]);
+        admissionHand=null;
+        JoinLog($"admission hand check p={p} wanted=[{string.Join(',',f.Items)}] held=[{string.Join(',',before.Rows[2])}] missing={missing.Length}");
+        if(missing.Length>0 && f.Ranks is {Length:4} && !pendingHands.ContainsKey(p)) {
+            // Reuse the duplicate-aware, item-validated chest repair path.
+            pendingHands[p]=f with {Kind="chestHand",Ranks=[f.Ranks[2]]};
+        } else if(missing.Length==0) {
+            g.ExecuteScript("scr_itemsys_setpos_hand",inv,inv,[(double)p]);
+            g.ExecuteScript("scr_itemsys_update_uipos",inv,inv,[]);
+        }
+    }
 
     // Native awards and extra copies follow different paths. Compare final
     // hands only once both sides have closed the chest, including any reroll.
