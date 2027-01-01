@@ -67,14 +67,14 @@ public unsafe partial class Mod {
             if(used+3>capacity) { GrowPotions(g,inv,used+3);break; }
         }
     }
-    private bool GrowPotions(IRNSReloaded g,CInstance* inv,int needed) {
+    private bool GrowPotions(IRNSReloaded g,CInstance* inv,int needed,bool exact=false) {
         int capacity=(int)Number(g,"potionSlotCount");
         if(needed<=capacity)return true;
         int players=g.utils.GetNumPlayers();
         if(capacity<1 || players<1 || players>PartyLayout.Current.Slots || playerBar==null || barId<0 ||
            g.ExecuteCodeFunction("instance_exists",[(double)barId])?.ToBool()!=true ||
            playerBar->ID!=barId || FieldInt(g,playerBar,"teamId")!=0)return false;
-        int next=LootCapacity.Target(capacity,needed);
+        int next=exact?needed:LootCapacity.Target(capacity,needed);
         var slots=g.FindValue(inv,"slots");
         var sizes=g.FindValue(inv,"rowSize");
         for(int p=0;p<PartyLayout.Current.Slots;p++) {

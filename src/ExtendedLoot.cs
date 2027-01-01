@@ -94,14 +94,14 @@ public unsafe partial class Mod {
         JoinLog($"loot rows padded target={next} occupied=[{string.Join(',',occupied)}]");
         return true;
     }
-    private bool GrowLoot(IRNSReloaded g,CInstance* inv,int needed) {
+    private bool GrowLoot(IRNSReloaded g,CInstance* inv,int needed,bool exact=false) {
         var capacity=g.FindGlobalValue("lootSlotCount");
         if(capacity==null || capacity->ToLong()<1) {
             RestoreWait("loot capacity unavailable");
             return false;
         }
         int count=(int)capacity->ToLong();
-        int next=LootCapacity.Target(count,needed);
+        int next=exact?Math.Max(count,needed):LootCapacity.Target(count,needed);
         if(next==count) return true;
         int players=g.utils.GetNumPlayers();
         if(playerBar==null || barId<0 || players is <1 or >PartyLayout.MaxSlots ||

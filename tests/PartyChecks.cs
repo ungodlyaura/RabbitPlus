@@ -6,6 +6,10 @@ internal static class PartyChecks {
     }
     public static void Run(Attack[][]? kits=null) {
         foreach(int count in new[]{4,5,8,12}) Simulate(new PartyLayout(count),count>5?null:kits);
+        Check(JoinFrame.Parse(new JoinFrame("phase",2,Hall:0,Position:0,Party:2,LootSlots:24).Encode(),false)==null,
+            "reject incomplete host layout");
+        Check(JoinFrame.Parse(new JoinFrame("phase",2,Hall:0,Position:0,Party:2,LootSlots:6,PotionSlots:int.MaxValue).Encode(),false)==null,
+            "reject excessive host layout");
         Check(new PartyLayout(5,25).RowCount==29,"reserve native non-player rows");
         Check(JoinFrame.Parse(new JoinFrame("phase",2,Hall:0,Position:0,Party:5).Encode(),false)==null,
             "native session rejects unsupported fifth player");
@@ -52,7 +56,8 @@ internal static class PartyChecks {
         Check(LootRerollOffers.Voters(Enumerable.Repeat(5L,n),5)==layout.Mask,"all marker votes");
         var guests=new List<SavedPlayer>();
         foreach(int p in players) {
-            var phase=Deliver(new("phase",2,Party:n,Hall:0,Position:1,Owners:players,Battle:true),p);
+            var phase=Deliver(new("phase",2,Party:n,Hall:0,Position:1,Owners:players,Battle:true,LootSlots:24,PotionSlots:9),p);
+            Check(phase.LootSlots==24 && phase.PotionSlots==9,"late join preserves empty hotbar slots");
             Check(phase.Party==n && RosterRules.Matches(phase.Owners,players,p,layout),"phase roster");
             int i=layout.Loot(p);
             rows[i]=[..rows[i],426,426];

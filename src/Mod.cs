@@ -72,6 +72,7 @@ public unsafe partial class Mod : IMod {
         purchaseSound = game.ExecuteCodeFunction("asset_get_index", [new RValue("sound_purchase")]) ?? new RValue(-1);
         InitExpandedRows(game);
         InitHotbarLifecycle(game);
+        InitNetworkAttacks(game);
         InitNormalizedInput(game);
         InitLobbyOptions(game);
         InstallRewardGuards(game);

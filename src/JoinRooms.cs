@@ -84,6 +84,9 @@ public unsafe partial class Mod {
         }
         var finished=g.FindValue(exit,"finished");
         if (finished==null || finished->Type==RValueType.Undefined || finished->ToBool()) return;
+        if(!MatchEntryHotbar(g,phase is {} current && current.Notch==f.Notch?current:f)) return;
+        finished=g.FindValue(exit,"finished");
+        if(finished==null || finished->Type==RValueType.Undefined) return;
         *finished=new RValue(true);
         JoinLog($"spectator leaving start for notch={f.Notch}");
     }

@@ -27,13 +27,13 @@ public unsafe partial class Mod {
             AppDomain.CurrentDomain.UnhandledException+=(_,args)=> {
                 try {
                     if (args.ExceptionObject is Exception ex)
-                        joinWriter?.WriteLine($"{DateTime.UtcNow:O} unhandled {ex.GetType().FullName} terminating={args.IsTerminating} last event={lastNativeEvent} operation={hotbarOperation} lastHotbar={lastCleanupInstance} slot={lastCleanupSlot} p={lastCleanupPlayer}\n{ex.StackTrace}");
+                        joinWriter?.WriteLine($"{DateTime.UtcNow:O} unhandled {ex.GetType().FullName} terminating={args.IsTerminating} last event={lastNativeEvent} operation={hotbarOperation} lastHotbar={lastCleanupInstance} slot={lastCleanupSlot} p={lastCleanupPlayer} incomingAttack={netAttackPlayer}/{netAttackSlot}/{netAttackLength}\n{ex.StackTrace}");
                 } catch (Exception) { /* Preserve the original exception. */ }
             };
         } catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) {
             logger.PrintMessage("Rabbit+ file log unavailable, using Reloaded log",logger.ColorRed);
         }
-        JoinLog("v1.0.2 loaded, waiting for game scripts");
+        JoinLog("v1.0.3 loaded, waiting for game scripts");
     }
 
     private void TraceNative(IRNSReloaded g,string name) {
@@ -111,7 +111,7 @@ public unsafe partial class Mod {
             "scr_runmenu_lobbyjoin_attempt_join","scr_steamcb_lobbystuff","scrc_h_adventure_proceed_forward"})
             TraceNative(game,name);
         coopLobby.Diagnostic=JoinLog;
-        JoinLog($"v1.0.2 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
+        JoinLog($"v1.0.3 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
     }
 
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]

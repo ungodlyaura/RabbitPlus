@@ -10,7 +10,7 @@ internal sealed record JoinFrame(string Kind, int Notch, long Ticket=0, int Play
     long[]? Potions=null, long[]? Weapons=null, long Character=-1, int Node=0, bool Late=false,
     bool Battle=false,bool Loot=false,int Removing=0,bool Ready=false,bool Finished=false,
     bool Store=false,int Scene=-1,long Palette=0,int[]? Owners=null,long Recipient=-1,long Level=-1,long Hp=-1,long[][]? Ranks=null,SavedRoute? Route=null,Contribution[]? Scores=null,long Trinket=-1,int TrinketTriggers=0,int Loop=0,long LoopSeed=0,long BaseLevel=0,SavedShelf? Shelf=null,
-    bool Assisted=false,bool Ineligible=false,int Restricted=0,int NativeHearts=0) {
+    bool Assisted=false,bool Ineligible=false,int Restricted=0,int NativeHearts=0,int LootSlots=0,int PotionSlots=0,string? ModBuild=null) {
     // Keep display-only reports in a single datagram. The other fields have
     // constructor defaults and computed properties never need to cross Steam.
     private sealed record ScorePacket(string Kind,int Notch,int? Player,Contribution[]? Scores);
@@ -61,7 +61,8 @@ internal sealed record JoinFrame(string Kind, int Notch, long Ticket=0, int Play
                 "shelf" when layout.Contains(f.Player) && f.Ticket>0 && f.Shelf?.Valid()==true => f,
                 "resume" when f.Palette is >=0 and <65536 && f.Route?.Restorable()==true && f.Route.Total==f.Notch && f.Recipient is >=0 and <=255 &&
                     f.Character is >=-1 and <65536 => f,
-                "phase" when f.Restricted>=0 && f.Restricted<=layout.Mask && f.NativeHearts is >=0 and <=1000 && (f.Route==null || JoinRules.MatchesStore(f) || JoinRules.MatchesClear(f)) && f.Recipient is >=-1 and <=255 && f.Scene is >=-1 and <=64 && f.Palette is >=0 and <65536 &&
+                "phase" when f.ModBuild is not {Length:>32} && (f.LootSlots==0 && f.PotionSlots==0 ||
+                    f.LootSlots is >=6 and <=1024 && f.PotionSlots is >=3 and <=1024) && f.Restricted>=0 && f.Restricted<=layout.Mask && f.NativeHearts is >=0 and <=1000 && (f.Route==null || JoinRules.MatchesStore(f) || JoinRules.MatchesClear(f)) && f.Recipient is >=-1 and <=255 && f.Scene is >=-1 and <=64 && f.Palette is >=0 and <65536 &&
                     (f.Owners==null || f.Owners.Length==layout.Slots && f.Owners.All(x=>x is >=-1 and <=255)) &&
                     !(f.Store && (f.Battle || f.Loot)) && f.Removing>=0 && f.Removing<=layout.Mask && !(f.Battle && f.Loot) && f.Node is >=0 and <1024 && f.Character is >=-1 and <65536 && f.Party>=1 && f.Party<=layout.Slots && f.Position is >=0 and <1024 && f.Hall is >=0 and <1024 => f,
                 "stock" or "resumeStock" when layout.Contains(f.Player) && f.Gold is >=0 and <=1000000 && f.Ticket>0 &&

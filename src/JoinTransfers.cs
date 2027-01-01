@@ -114,7 +114,8 @@ public unsafe partial class Mod {
             var cleared=lateSlots.TryGetValue(coopLobby.ClientId(peer),out var admission) && admission==notch && (battleRoom && postBattle || lootRoom && lootClosed)
                 && checkpoint?.Route.Total==notch && checkpoint.Route.ClearedState==Number(g,"gameState")
                 && checkpoint.Route.Seed==Number(g,"mapSeed") ? checkpoint.Route:null;
-            coopLobby.SendJoin(new("phase",notch,Assisted:assistedRun,Ineligible:latePeers.Contains(peer),
+            coopLobby.SendJoin(new("phase",notch,LootSlots:(int)Number(g,"lootSlotCount"),
+                PotionSlots:(int)Number(g,"potionSlotCount"),ModBuild:CombatBuild,Assisted:assistedRun,Ineligible:latePeers.Contains(peer),
                 Restricted:restrictedPlayers,NativeHearts:defaultHearts,Loop:loop,LoopSeed:loop>0?loopSeed:0,BaseLevel:initialLevel,Ticket:shopTicket,Route:shopTicket>0?liveStore:cleared,Free:SafeToSpawn(g),Hall:(int)Number(g,"hallwayCurrent"),
                 Position:(int)(hallPosition>=0?hallPosition:Number(g,"notchCurrent")),
                 Party:battleRoom && !postBattle?g.utils.GetNumPlayers():JoinRules.VisibleParty(g.utils.GetNumPlayers(),RemovalMask(g)),Character:saved,Node:(int)Number(g,"notchCurrent"),
@@ -224,7 +225,7 @@ public unsafe partial class Mod {
                 if(f.NativeHearts>0)defaultHearts=f.NativeHearts;
                 proceedRecovery.Observe(CurrentShop(g),f,Environment.TickCount64);
                 arrival.Observe(f);
-                if (phase!=f) JoinLog($"host phase notch={f.Notch} cursor={f.Hall}/{f.Position} late={f.Late} battle={f.Battle} loot={f.Loot} store={f.Store} finished={f.Finished} state={f.Scene} removing={f.Removing} party={f.Party} free={f.Free} local={CurrentShop(g)}");
+                if (phase!=f) JoinLog($"host phase build={f.ModBuild??"unknown"} slots={f.LootSlots}/{f.PotionSlots} notch={f.Notch} cursor={f.Hall}/{f.Position} late={f.Late} battle={f.Battle} loot={f.Loot} store={f.Store} finished={f.Finished} state={f.Scene} removing={f.Removing} party={f.Party} free={f.Free} local={CurrentShop(g)}");
                 if (lockedClass!=f.Character) JoinLog($"host class lock={f.Character}");
                 if (lockedClass!=f.Character) autoChooser=false;
                 lockedClass=f.Character;
