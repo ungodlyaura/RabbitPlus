@@ -16,7 +16,8 @@ Everyone in co-op needs the same game and Rabbit+ versions. Use a **Friends Only
 
 ## What changes
 
-- **Shops** — Refresh your own stock for 15 gold. Freeze one gem or potion through refreshes and into the next shop. Potions last the run at twice the price, except Golden Potion.
+- **Shops** — Refresh your own stock for 15 gold. Freeze one gem or potion through refreshes and into the next shop. Matching potions stack under one icon. Carry up to two Evasion and three Winged Potions per player, with no shared three-potion limit.
+- **Permanent potions** — Most potions last the run at double price. Golden, Quickening and Essence of Steel retain their original price and duration. Regeneration costs its normal price and expires after two heals.
 - **Loot** — Start with ten random choices. Reroll once per chest, share the same pick with friends, and keep collecting equipment beyond six slots.
 - **Co-op** — Spectate mid-fight, join afterward, catch up on missed loot, or reconnect with your character and gear. Edit Lobby offers 1–4 players or **Unlimited** by default (currently up to 12, experimental).
 - **Continue Run** — Resume solo or co-op from a safe checkpoint.
@@ -26,13 +27,15 @@ Everyone in co-op needs the same game and Rabbit+ versions. Use a **Friends Only
 
 ## Controls
 
-Walk up to the **Rabbit+** gear above the training dummy and use the same interact button as Trinkets. The host can change lobby rules. Guests can view them.
+Walk up to the **Rabbit+** gear above the training dummy and use the same interact button as Trinkets. The host can change lobby rules or select **Restore Defaults**. Guests can view them. The station shows whether achievements are enabled.
+
+**DPS and support stats** also controls access to the DPS menu. **Endless mode debuffs** combines half gold and the protection limits.
 
 - **Loot timer** — None, instant (0), or 5–30 seconds in five-second steps. Unmade picks become random items. The timer never picks Reroll.
 - **Game speed** — 50–200% in 10% steps.
-- **Starting HP** — Use the difficulty default or choose 1–63 hearts.
+- **Starting HP** — Use the difficulty default or choose 1–10 hearts.
 
-Slowing the game or increasing starting HP above the difficulty default disables achievements and unlocks and damages the no-hit accessory for the run. Joining late or reconnecting applies those penalties only to the joining player. A HUD notice shows when rewards are disabled.
+Starting with host debug enabled, opening debug tools, slowing the game or raising starting HP above the difficulty default disables achievements and unlocks and damages the no-hit accessory for the run. Joining late or reconnecting applies those penalties only to the joining player. A HUD notice shows when rewards are disabled.
 
 To choose how transparent teammates become, open **Options → Faded Allies**. This setting is personal.
 

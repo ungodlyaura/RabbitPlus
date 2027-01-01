@@ -38,14 +38,14 @@ public sealed class Settings : IUpdatableConfigurable {
     public RewardMode Rewards { get; set; } = RewardMode.Choose;
     [Category("Run"), DisplayName("Continue Run"), DefaultValue(true)]
     public bool Continue { get; set; } = true;
-    [Category("Results"), DisplayName("Support statistics"), DefaultValue(true)]
-    public bool Support { get; set; } = true;
+    [Browsable(false), JsonIgnore]
+    public bool Support => ShowDps;
     [Category("Run"), DisplayName("Endless mode"), DefaultValue(true)]
     public bool Endless { get; set; } = true;
     [Category("Loot"), DisplayName("Allow shared chest picks"), DefaultValue(true)]
     public bool SharedLoot { get; set; } = true;
-    [Category("Inventory"), DisplayName("Show DPS estimates"), DefaultValue(true)]
-    [Description("Start with DPS estimates enabled. Toggle during play with the preview panel.")]
+    [Category("Inventory"), DisplayName("DPS and support statistics"), DefaultValue(true)]
+    [Description("Enable support statistics, damage estimates and the semicolon menu.")]
     public bool ShowDps { get; set; } = true;
     [Category("Multiplayer"), DisplayName("Allow reconnects"), DefaultValue(true)]
     public bool Reconnect {get;set;}=true;
@@ -55,10 +55,10 @@ public sealed class Settings : IUpdatableConfigurable {
     public bool UnlimitedLoot {get;set;}=true;
     [Category("Shop"),DisplayName("Permanent potions at double price"),DefaultValue(true)]
     public bool LongPotions {get;set;}=true;
-    [Category("Run"),DisplayName("Endless protection limits"),DefaultValue(true)]
+    [Category("Run"),DisplayName("Endless mode debuffs"),DefaultValue(true)]
     public bool ProtectionLimits {get;set;}=true;
-    [Category("Run"),DisplayName("Half gold in Endless"),DefaultValue(true)]
-    public bool HalfGold {get;set;}=true;
+    [Browsable(false), JsonIgnore]
+    public bool HalfGold => ProtectionLimits;
     [Category("Run"),DisplayName("Allow host debug menu"),DefaultValue(false)]
     public bool HostDebug {get;set;}
     [Browsable(false)] public int PickSeconds {get;set;}=-1;
@@ -89,7 +89,7 @@ public sealed class Settings : IUpdatableConfigurable {
         catch (IOException) { settings = new(); }
         if(!LobbyRules.Seconds.Contains(settings.PickSeconds))settings.PickSeconds=-1;
         if(!LobbyRules.Speeds.Contains(settings.StartSpeed))settings.StartSpeed=100;
-        if(settings.StartHearts is <0 or >63)settings.StartHearts=0;
+        if(settings.StartHearts is <0 or >10)settings.StartHearts=Math.Clamp(settings.StartHearts,0,10);
         settings.FilePath = path;
         return settings;
     }

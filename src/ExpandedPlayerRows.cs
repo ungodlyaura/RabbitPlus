@@ -136,7 +136,7 @@ public unsafe partial class Mod {
             while(arr->ArrayLength()<width) { int len=arr->ArrayLength(); arr->ArrayPush([CopySlot(*arr->Get(3))]); if(arr->ArrayLength()<=len) return false; }
         }
         var sizes=(RValue*)arrays[3];
-        if(sizes->Get(3)->ToLong()!=1 || sizes->Get(7)->ToLong()!=4 || sizes->Get(18)->ToLong()!=3) return false;
+        if(sizes->Get(3)->ToLong()!=1 || sizes->Get(7)->ToLong()!=4 || sizes->Get(18)->ToLong()!=Number(g,"potionSlotCount")) return false;
         var data=new RValue[names.Length][];
         for(int i=0;i<names.Length;i++) {
             var arr=(RValue*)arrays[i];

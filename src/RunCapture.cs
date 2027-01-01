@@ -30,6 +30,9 @@ public unsafe partial class Mod {
     }
 
     private RValue* AdvanceRun(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
+        if(gameRef?.TryGetTarget(out var rulesGame)==true && CurrentShop(rulesGame!)==1 &&
+           resume==null && remoteRoute==null && EasierRules && !steamClient && !clientController)
+            MarkAssisted("lobby rules");
         ResetLootClock();
         if(reattached.Count>0 && gameRef?.TryGetTarget(out var exiting)==true)
             ReleaseReturnees(exiting!);

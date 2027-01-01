@@ -347,6 +347,7 @@ public unsafe partial class Mod {
                 int needed=before.Rows[i].Length+MissingItems(stock.Rows[i],before.Rows[i]).Count();
                 if(!GrowLoot(g,inv,needed)) return false;
             }
+            if(i==3 && !GrowPotions(g,inv,before.Rows[i].Length+MissingItems(stock.Rows[i],before.Rows[i]).Count()))return false;
             var held=before.Rows[i].ToList();
             for(int slot=0;slot<stock.Rows[i].Length;slot++) {
                 var item=stock.Rows[i][slot];

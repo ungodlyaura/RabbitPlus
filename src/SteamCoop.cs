@@ -14,6 +14,7 @@ public unsafe partial class Mod {
         if(loop>0 && eventName!=null) ObserveTimingEvent(game!,args.Self,eventName);
         switch (eventName) {
             case "gml_Object_obj_mouse_display_Draw_75":
+                DebugLobbyHealth(game!);
                 DebugPanel(game!);
                 try { EndlessHud(game!); } catch(Exception ex) { StatWarning("endless HUD",ex); }
                 try { PreviewPanel(game!); DrawInventoryDps(game!); } catch(Exception e) { previewMenu=false; StatWarning("DPS panel",e); }
@@ -80,6 +81,7 @@ public unsafe partial class Mod {
                 else if ((makingNewRun || continueButtonId>=0) && newRunId<0) newRunId=args.Self->ID;
                 return;
             case "gml_Object_obj_runMenuButton_Other_11":
+                if(args.Self->ID==defaultsButton) { ResetStation(game!);return; }
                 if(args.Self->ID==normalizeButton) { ToggleNormalize(game!,args.Self); return; }
                 if(args.Self->ID==loopButtonId) { VoteButton(game!,args.Self); return; }
                 if(voting && FieldInt(game!,args.Self,"available")!=0) {
@@ -201,6 +203,10 @@ public unsafe partial class Mod {
             case "gml_Object_obj_itemSystem_Step_0":
                 try { EnsurePlayerRows(game!,args.Self); } catch(Exception e) { StatWarning("player inventory rows",e); }
                 runInventory=args.Self;
+                try {
+                    if(dirtyPotionRows!=0)ReflowPotions(game!,args.Self);
+                    if(storeRoom && !rerollingShop)ReservePotions(game!,args.Self);
+                } catch(Exception e) { StatWarning("potion inventory",e); }
                 UpdateDiscord(game!);
                 runInventoryId=args.Self->ID;
                 try { ApplyRunModifiers(game!); } catch(Exception e) { StatWarning("run rules",e); }

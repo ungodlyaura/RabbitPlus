@@ -4,7 +4,7 @@ namespace RabbitSteel.ShopReroll;
 
 internal static class CoopHeartbeat {
     private const uint Magic = 0x43535252;
-    private const byte Version = 35;
+    private const byte Version = 36;
     public const int Size = 7;
     public const int LobbySize = Size+sizeof(uint);
     public static void EncodeLobby(Span<byte> packet, uint rules, bool ready) {

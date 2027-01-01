@@ -24,6 +24,7 @@ public unsafe partial class Mod {
     }
     private static string PanelKey(int key)=>key>=112?"F"+(key-111):((char)key).ToString();
     private void PreviewPanel(IRNSReloaded g) {
+        if(!settings.ShowDps) {previewMenu=false;return;}
         bool Press(int k)=>g.ExecuteCodeFunction("keyboard_check_pressed",[new RValue((double)k)])?.ToBool()==true;
         bool semi=Press(186),fallback=Press(121);
         if(!previewMenu && !semi && !fallback) return;

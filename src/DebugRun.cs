@@ -10,6 +10,18 @@ public unsafe partial class Mod {
     private DebugTrip? debugTrip;
     private SavedRoute? debugRoute;
     private int debugInventory=-1,debugMax,debugSpeed=100;
+    private int debugLobbyHp=-1,debugLobbyActor=-1;
+    private void DebugLobbyHealth(IRNSReloaded g) {
+        // The starting room natively heals on every Step. Preserve a manual
+        // adjustment only for that actor and only until the lobby exit.
+        if(debugLobbyHp<1)return;
+        if(CurrentShop(g)!=1 || runInventoryId!=debugInventory) { debugLobbyHp=-1;return; }
+        var actor=Ally(g,0);
+        if(actor==null || actor->ID!=debugLobbyActor) { debugLobbyHp=-1;return; }
+        var hp=DebugStat(g,DebugRow.Hp);
+        int max=DebugNumber(DebugStat(g,DebugRow.MaxHp));
+        if(max>0 && DebugNumber(hp)>0)WriteBalance(hp,Math.Min(max,debugLobbyHp));
+    }
     private double debugFps;
     private bool debugOpen,debugApply;
     private string debugMessage="";
@@ -36,7 +48,7 @@ public unsafe partial class Mod {
         debugLoot=debugOptions=[];
         debugMessage="";
         if(debugMax>0) refreshStats=true;
-        debugMax=0;
+        debugMax=0;debugLobbyHp=-1;
         debugSpeed=100;
         if(debugFps>0) {
             try { g.ExecuteCodeFunction("game_set_speed",[debugFps,0.0]); }
@@ -84,6 +96,10 @@ public unsafe partial class Mod {
             if(DebugNumber(stat)<0 || DebugNumber(hp)<1 ||
                debugRow==DebugRow.Hp && debugValue>DebugNumber(DebugStat(g,DebugRow.MaxHp))) return false;
             if(!WriteBalance(stat,debugValue)) return false;
+            if(debugRow==DebugRow.Hp && CurrentShop(g)==1) {
+                var actor=Ally(g,0);
+                if(actor!=null) { debugLobbyActor=actor->ID;debugLobbyHp=debugValue; }
+            }
             if(debugRow==DebugRow.MaxHp) {
                 debugMax=debugValue;
                 if(DebugNumber(hp)>debugMax) WriteBalance(hp,debugMax);
@@ -105,13 +121,14 @@ public unsafe partial class Mod {
 
     // Apply inventory changes in Step, never in the middle of drawing the HUD.
     private void DebugHall(IRNSReloaded g,CInstance* hall) {
-        if(debugInventory<0 || hall==null || (!debugOpen && debugMax==0)) return;
+        if(debugInventory<0 || hall==null || (!debugOpen && debugMax==0 && debugLobbyHp<1)) return;
         try {
             if(!DebugSolo(g)) { ResetDebug(g); return; }
             if(debugMax>0) {
                 var max=DebugStat(g,DebugRow.MaxHp);
                 if(DebugNumber(max)>0 && DebugNumber(max)!=debugMax) WriteBalance(max,debugMax);
             }
+            DebugLobbyHealth(g);
             if(!debugOpen) return;
             if(debugRoute?.Total!=CurrentShop(g)) {
                 debugRoute=ReadRoute(g,hall,0);
@@ -134,6 +151,7 @@ public unsafe partial class Mod {
     }
 
     private void DebugAdvance(IRNSReloaded g,CInstance* hall) {
+        DebugLobbyHealth(g);debugLobbyHp=-1;
         var trip=debugTrip;
         debugTrip=null;
         debugRoute=null;

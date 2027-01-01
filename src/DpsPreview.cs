@@ -150,8 +150,10 @@ public unsafe partial class Mod {
     }
     private RValue* PreviewDescription(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
         var ret=previewHook!.OriginalFunction(s,o,r,n,a);
-        if(!previewEnabled || ret==null || ret->Type!=RValueType.String || n<2 || gameRef?.TryGetTarget(out var g)!=true) return ret;
+        if(ret==null || ret->Type!=RValueType.String || n<2 || gameRef?.TryGetTarget(out var g)!=true) return ret;
         try {
+            PotionText(g!,ret,(int)a[0]->ToLong(-1));
+            if(!previewEnabled)return ret;
             string text=KitHint(g!,s,(int)a[0]->ToLong(-1),(int)a[1]->ToLong(-1));
             if(text.Length==0) return ret;
             // Let GameMaker concatenate so the localized text never passes through ANSI.

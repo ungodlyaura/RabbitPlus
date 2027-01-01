@@ -22,6 +22,7 @@ public unsafe partial class Mod {
     // Runs from native inventory/hotbar creation, before either has slots.
     // Leave room for the saved loot and a full run of new drops.
     private void ReserveInitialSlots(IRNSReloaded g) {
+        ReserveInitialPotions(g);
         var capacity=g.FindGlobalValue("lootSlotCount");
         if(capacity==null || capacity->ToLong()<1) return;
         int count=(int)capacity->ToLong();

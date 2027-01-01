@@ -33,7 +33,7 @@ public unsafe partial class Mod {
         } catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) {
             logger.PrintMessage("Rabbit+ file log unavailable, using Reloaded log",logger.ColorRed);
         }
-        JoinLog("v0.11.2 loaded, waiting for game scripts");
+        JoinLog("v0.11.3 loaded, waiting for game scripts");
     }
 
     private void TraceNative(IRNSReloaded g,string name) {
@@ -103,7 +103,7 @@ public unsafe partial class Mod {
             "scr_runmenu_lobbyjoin_attempt_join","scr_steamcb_lobbystuff","scrc_h_adventure_proceed_forward"})
             TraceNative(game,name);
         coopLobby.Diagnostic=JoinLog;
-        JoinLog($"v0.11.2 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
+        JoinLog($"v0.11.3 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
     }
 
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]

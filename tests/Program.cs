@@ -4,6 +4,7 @@ var wireRules=new byte[CoopHeartbeat.LobbySize];
 var localOptions=new Settings {TeammateOpacity=75,DiscordJoin=false,NormalizeInput=true};
 Check(localOptions.LobbySize==0 && localOptions.LongPotions && !localOptions.HostDebug,"lobby defaults");
 for(uint size=0;size<=4;size++) for(int index=0;index<LobbyRules.Timer;index++) {
+    if(index is 11 or 15) continue; // reserved bits from the formerly separate toggles
     uint rules=(size<<16)|(1u<<index);
     CoopHeartbeat.EncodeLobby(wireRules,rules,true);
     Check(CoopHeartbeat.TryLobby(wireRules,out var echoed,out var match) && match && echoed==rules,"host rule packet");

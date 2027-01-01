@@ -77,6 +77,14 @@ public unsafe partial class Mod {
 
     private RValue* BuyUpgrade(IRNSReloaded g,CInstance* inv,CInstance* other,RValue* result,int n,RValue** a) {
         int player=(int)a[0]->ToLong(-1),slot=(int)a[2]->ToLong(-1);
+        if(slot>=2 && slot<FirstUpgrade && PartyLayout.Current.Contains(player) &&
+           ReadShopOffers(g,inv) is {} offers && slot<offers.Length && offers[slot]>=0 &&
+           PotionLimit(DebugKey(g,g.FindGlobalValue("itemData"),(int)offers[slot])) is >0 and var limit &&
+           ReadOfferRow(g,inv,PartyLayout.Current.Potion(player)) is {} held && held.Count(id=>id==offers[slot])>=limit) {
+            JoinLog($"potion limit={limit} p={player}");
+            if(result!=null)*result=new RValue(false);
+            return result;
+        }
         var ice=coopLobby.IsReady?personalFrozen.GetValueOrDefault(player):frozenUpgrade;
         if(ice==null || ice.Slot!=slot || player is <0 or >=PartyLayout.MaxSlots)
             return chestPickupHook!.OriginalFunction(inv,other,result,n,a);

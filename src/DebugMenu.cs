@@ -61,6 +61,7 @@ public unsafe partial class Mod {
                 if(!DebugSolo(g) || Snapshot(g,runInventory,0)?.Rows[1].Length!=4) { ResetDebug(g); return; }
                 debugHeld=-1;
                 debugOpen=true;
+                MarkAssisted("debug menu opened");
                 debugMessage="";
                 debugRow=DebugRow.Hp;
                 DebugSelect(g);

@@ -8,6 +8,32 @@ public unsafe partial class Mod {
     private int stationId=-1,stationPause=-1,opacityId=-1;
     private readonly NativeMenuRequest stationRequest=new();
     private bool makingReturn;
+    private int defaultsButton=-1;
+    private RValue eligibilityLabel;
+    private bool lastEligibility;
+    private string EligibilityText()=>(NoUnlocks || EasierRules)?"ACHIEVEMENTS DISABLED":"ACHIEVEMENTS ENABLED";
+    private void ResetStation(IRNSReloaded g) {
+        if(steamClient || clientController || CurrentShop(g)!=1)return;
+        uint old=LobbyRules.Pack(settings);
+        ApplyRules(LobbyRules.Pack(new Settings {LobbySize=settings.LobbySize}));
+        if(!SaveOptions()) { ApplyRules(old); return; }
+        nextJoinPulse=0;
+        ruleSelectors.Clear();
+        JoinLog("lobby settings restored to defaults");
+    }
+    private void StationButton(IRNSReloaded g,CInstance* s,bool defaults,double x) {
+        makingReturn=true;
+        try {
+            g.ExecuteScript("scr_runmenu_make_button",s,s,[new RValue(defaults?"rp_defaults":"continue_run"),
+                new RValue(defaults?"RESTORE DEFAULTS":"RETURN"),gearSprite,0.0,x,395.0,710.0,108.0,
+                (double)g.ScriptFindId("scr_runmenu_midrun_continue")]);
+            if(returnButton!=null) {
+                if(defaults)defaultsButton=returnButton->ID;
+                Assign(g,returnButton,"spriteOffsetX",new RValue(-300.0));
+                Assign(g,returnButton,"spriteSc",new RValue(0.62));
+            }
+        } finally {makingReturn=false;returnButton=null;}
+    }
     private CInstance* returnButton;
     private bool spawningStation,stationNamed;
     private RValue gearSprite;
@@ -21,7 +47,7 @@ public unsafe partial class Mod {
         var ret=spawnStation!.OriginalFunction(s,o,r,n,a);
         if(n!=2 || gameRef?.TryGetTarget(out var g)!=true || CurrentShop(g!)!=1 ||
             pauseInputHook==null || midrunMenuHook==null || makeSelector==null) return ret;
-        RValue x=new(960.0),y=new(254.0),extra=new();
+        RValue x=new(960.0),y=new(222.0),extra=new();
         RValue** pos=stackalloc RValue*[2]{&x,&y};
         spawningStation=true;
         try { spawnStation.OriginalFunction(s,o,&extra,2,pos); }
@@ -80,6 +106,11 @@ public unsafe partial class Mod {
             } else JoinLog($"local faded ally opacity={settings.TeammateOpacity}%");
             return;
         }
+        if(index==LobbyRules.Hearts && lastEligibility!=(NoUnlocks || EasierRules)) {
+            lastEligibility=NoUnlocks || EasierRules;
+            if(g.ExecuteCodeFunction("instance_exists",[eligibilityLabel])?.ToBool()==true)
+                g.ExecuteCodeFunction("variable_instance_set",[eligibilityLabel,new RValue("text"),new RValue(EligibilityText())]);
+        }
         uint mask=LobbyRules.Pack(settings);
         int actual=index<16?(int)((mask>>index)&1u):LobbyRules.Index(settings,index);
         bool guest=steamClient || clientController;
@@ -101,21 +132,18 @@ public unsafe partial class Mod {
         g.ExecuteScript("scr_runmenu_set_bg_alpha",s,s,[0.85]);
         g.ExecuteScript("scr_runmenu_make_text",s,s,[new RValue("rp_title"),new RValue(guest?"RABBIT+   /   LOBBY SETTINGS   (VIEW ONLY)":"RABBIT+   /   LOBBY SETTINGS"),0.0,-437.0]);
         g.ExecuteScript("scr_runmenu_make_divider",s,s,[new RValue("rp_div"),0.0,-18.0,new RValue(true),660.0]);
-        g.ExecuteScript("scr_runmenu_make_text",s,s,[new RValue("rp_warning"),new RValue("Easier rules disable unlocks"),432.0,307.0]);
-        int[] order=[0,1,7,2,6,5,8,14,16,13,3,4,17,18,9,10,11,12,15];
+        g.ExecuteScript("scr_runmenu_make_text",s,s,[new RValue("rp_warning"),new RValue(EligibilityText()),432.0,257.0]);
+        lastEligibility=NoUnlocks || EasierRules;
+        var label=g.FindValue(s,"lastInst");
+        eligibilityLabel=label!=null?*label:new RValue(-1.0);
+        int[] order=[0,1,7,2,6,5,8,14,16,3,4,17,18,9,10,12,13];
         for(int row=0;row<order.Length;row++) {
             int i=order[row];
-            MakeRule(g,s,i,"rp_rule"+i,LobbyRules.Labels[i].ToUpperInvariant(),row<10?-432:432,-341+row%10*72,770,
+            MakeRule(g,s,i,"rp_rule"+i,LobbyRules.Labels[i].ToUpperInvariant(),row<9?-432:432,-343+row%9*75,770,
                 LobbyRules.Index(settings,i),LobbyRules.Values(i));
         }
-        makingReturn=true;
-        try {
-            g.ExecuteScript("scr_runmenu_make_button",s,s,[new RValue("continue_run"),new RValue("RETURN"),gearSprite,0.0,
-                0.0,417.0,510.0,116.0,(double)g.ScriptFindId("scr_runmenu_midrun_continue")]);
-            if(returnButton!=null) {
-                Assign(g,returnButton,"spriteOffsetX",new RValue(-205.0));
-                Assign(g,returnButton,"spriteSc",new RValue(0.62));
-            }
-        } finally {makingReturn=false;returnButton=null;}
+        defaultsButton=-1;
+        if(!guest)StationButton(g,s,true,-432);
+        StationButton(g,s,false,guest?0:432);
     }
 }

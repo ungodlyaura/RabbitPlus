@@ -61,6 +61,7 @@ public unsafe partial class Mod {
         }
         history = new();
         historyNotch = -1;
+        potionGroups.Clear();dirtyPotionRows=0;nextPotionReserve=0;
         frozenUpgrade = null;
         personalFrozen.Clear();
         personalStock.Clear();
@@ -219,6 +220,15 @@ public unsafe partial class Mod {
     }
 
     private RValue* DrawShopItem(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
+        if(argc==5 && argv[3]->ToLong(-1)>=PartyLayout.Current.Potion(0) &&
+           potionGroups.TryGetValue((int)argv[3]->ToLong(),out var group) &&
+           group.TryGetValue((int)argv[4]->ToLong(),out int copies)) {
+            if(copies==0)return result;
+            var drawn=drawItemHook!.OriginalFunction(self,other,result,argc,argv);
+            if(copies>1 && gameRef?.TryGetTarget(out var potGame)==true)
+                PotionBadge(potGame!,argv[1]->ToDouble(),argv[2]->ToDouble(),copies);
+            return drawn;
+        }
         if (argc == 5 && argv[3]->ToLong(-1) == ChestRow &&
             !IsCoopLootVisible((int)argv[4]->ToLong(-1))) return result;
         if (IsLootRerollTile(argc, argv) && gameRef?.TryGetTarget(out var lootGame) == true) {

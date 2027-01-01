@@ -65,7 +65,7 @@ internal sealed record JoinFrame(string Kind, int Notch, long Ticket=0, int Play
                     (f.Owners==null || f.Owners.Length==layout.Slots && f.Owners.All(x=>x is >=-1 and <=255)) &&
                     !(f.Store && (f.Battle || f.Loot)) && f.Removing>=0 && f.Removing<=layout.Mask && !(f.Battle && f.Loot) && f.Node is >=0 and <1024 && f.Character is >=-1 and <65536 && f.Party>=1 && f.Party<=layout.Slots && f.Position is >=0 and <1024 && f.Hall is >=0 and <1024 => f,
                 "stock" or "resumeStock" when layout.Contains(f.Player) && f.Gold is >=0 and <=1000000 && f.Ticket>0 &&
-                    (f.Owners==null || RosterRules.Matches(f.Owners,f.Owners,f.Player,layout)) && Valid(f.Items,65536) && Valid(f.Potions,64) && Valid(f.Weapons,64) &&
+                    (f.Owners==null || RosterRules.Matches(f.Owners,f.Owners,f.Player,layout)) && Valid(f.Items,65536) && Valid(f.Potions,65536) && Valid(f.Weapons,64) &&
                     f.Level is >=-1 and <=65535 && f.Hp is >=-1 and <=1000000 &&
                     (f.Ranks==null || f.Ranks.Length==4 && f.Ranks.All(row=>Valid(row,65536)) &&
                      f.Ranks[1].Length==f.Weapons!.Length && f.Ranks[2].Length==f.Items!.Length &&
