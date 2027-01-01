@@ -27,13 +27,13 @@ public unsafe partial class Mod {
             AppDomain.CurrentDomain.UnhandledException+=(_,args)=> {
                 try {
                     if (args.ExceptionObject is Exception ex)
-                        joinWriter?.WriteLine($"{DateTime.UtcNow:O} unhandled {ex.GetType().FullName} terminating={args.IsTerminating} last event={lastNativeEvent}\n{ex.StackTrace}");
+                        joinWriter?.WriteLine($"{DateTime.UtcNow:O} unhandled {ex.GetType().FullName} terminating={args.IsTerminating} last event={lastNativeEvent} operation={hotbarOperation} lastHotbar={lastCleanupInstance} slot={lastCleanupSlot} p={lastCleanupPlayer}\n{ex.StackTrace}");
                 } catch (Exception) { /* Preserve the original exception. */ }
             };
         } catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) {
             logger.PrintMessage("Rabbit+ file log unavailable, using Reloaded log",logger.ColorRed);
         }
-        JoinLog("v1.0.1 loaded, waiting for game scripts");
+        JoinLog("v1.0.2 loaded, waiting for game scripts");
     }
 
     private void TraceNative(IRNSReloaded g,string name) {
@@ -42,7 +42,13 @@ public unsafe partial class Mod {
         RValue* Trace(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
             if (name=="scrc_lb_assign_id") promptUntil=Environment.TickCount64+2400;
             var detail="";
-            if(name=="scrc_h_charselect_spawn_player" && clientController && inRun && n>0 && IsSquareMap(a[0])) {
+            bool spawn=name=="scrc_h_charselect_spawn_player" && clientController && n>0 && IsSquareMap(a[0]);
+            if(spawn) {
+                var map=*a[0];
+                long Id(string key)=>g.ExecuteCodeFunction("ds_map_find_value",[map,new RValue(key)])?.ToLong(-1)??-1;
+                detail=$" p={Id("playerId")} owner={Id("clientId")} own={Number(g,"clientOwnId")} choice={Id("choiceId")} before={g.utils.GetNumPlayers()}";
+            }
+            if(spawn && inRun) {
                 try { PrepareRemoteChooser(g,s,*a[0]); }
                 catch(Exception ex) { StatWarning("remote chooser",ex); }
             }
@@ -64,7 +70,9 @@ public unsafe partial class Mod {
                 }
             }
             JoinLog($"native {name} free={postBattle} running={inRun} scene={CurrentShop(g)}{detail}");
-            return hook!.OriginalFunction(s,o,r,n,a);
+            var ret=hook!.OriginalFunction(s,o,r,n,a);
+            if(spawn) JoinLog($"spawn result{detail} after={g.utils.GetNumPlayers()}");
+            return ret;
         }
         if (g.addScriptHook(name,Trace,out hook)) traceHooks.Add(hook!);
     }
@@ -103,7 +111,7 @@ public unsafe partial class Mod {
             "scr_runmenu_lobbyjoin_attempt_join","scr_steamcb_lobbystuff","scrc_h_adventure_proceed_forward"})
             TraceNative(game,name);
         coopLobby.Diagnostic=JoinLog;
-        JoinLog($"v1.0.1 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
+        JoinLog($"v1.0.2 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
     }
 
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]

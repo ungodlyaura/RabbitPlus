@@ -37,6 +37,7 @@ public unsafe partial class Mod {
         int saved=0;
         if(carryParty is {} party)saved=party.Members.Select(m=>m.Stock.Rows[3].Length).DefaultIfEmpty().Max();
         if(resume is {} save)saved=Math.Max(saved,save.Players.Select(m=>m.Stock.Rows[3].Length).DefaultIfEmpty().Max());
+        if(saved==0)return;
         int next=Math.Max(count,Math.Max(9,saved+3));
         if(next>count)PotionCapacity(g,next);
     }
@@ -49,6 +50,12 @@ public unsafe partial class Mod {
         int capacity=(int)Number(g,"potionSlotCount");
         int players=g.utils.GetNumPlayers();
         if(capacity<1 || players<1 || players>PartyLayout.Current.Slots)return;
+        // Reserve before the first sale. Growing just after the first
+        // purchase would destroy its hotbar while the pickup is animating.
+        if(capacity<9) {
+            if(!shopOpen) GrowPotions(g,inv,9);
+            return;
+        }
         var slots=g.FindValue(inv,"slots");
         for(int p=0;p<players;p++) {
             var row=Cell(slots,PartyLayout.Current.Potion(p));

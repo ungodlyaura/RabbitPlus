@@ -39,7 +39,7 @@ public unsafe partial class Mod {
             }
             if(prior.Pass==0 || missing && prior.Pass<4) {
                 JoinLog($"lobby skills p={p} actor={id} class={kind} row={row} repair={missing} ids={string.Join(",",skills??[])}");
-                if(skills is {Length:4} && skills.All(x=>x>=0)) {
+                if(missing && skills is {Length:4} && skills.All(x=>x>=0)) {
                     UpdateHeld(g,inv,p);
                     refreshStats=true;
                 }

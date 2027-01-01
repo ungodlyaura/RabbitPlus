@@ -48,7 +48,7 @@ static class EndlessSyncChecks {
             occupied.SequenceEqual([5,3,0,0]),"pad slots without creating loot");
         Require(LootCapacity.Padding([5,6,6,6],[6,3,0,0],14)==null &&
             LootCapacity.Padding([5,6,6,6],[5,3,0,0],14)!.SequenceEqual([9,8,8,8]) &&
-            LootCapacity.Initial(6,5)==24 && LootCapacity.Initial(6,30)==42,
+            LootCapacity.Initial(6,0)==6 && LootCapacity.Initial(6,5)==24 && LootCapacity.Initial(6,30)==42,
             "native inventory capacity and restored items");
         Require(ShopSquarePlan.Donor([12,15,18],1)==1 &&
             ShopSquarePlan.Donor([-1,15,18],0)==1 &&

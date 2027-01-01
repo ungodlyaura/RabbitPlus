@@ -135,7 +135,7 @@ internal static class EnemyTiming {
 internal static class LootCapacity {
     internal static int Target(int capacity,int needed) =>
         needed<=capacity ? capacity : Math.Max(capacity+8,needed);
-    internal static int Initial(int capacity,int saved) => Math.Max(capacity,Math.Max(24,saved+12));
+    internal static int Initial(int capacity,int saved) => saved<=0 ? capacity : Math.Max(capacity,Math.Max(24,saved+12));
     internal static int[]? Padding(int[] allocated,int[] occupied,int target) {
         if(allocated.Length is <4 or >PartyLayout.MaxSlots || occupied.Length!=allocated.Length || target<0) return null;
         var extra=new int[allocated.Length];

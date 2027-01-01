@@ -20,7 +20,8 @@ public unsafe partial class Mod {
         }
     }
     // Runs from native inventory/hotbar creation, before either has slots.
-    // Leave room for the saved loot and a full run of new drops.
+    // Keep empty lobby hotbars native-sized during character swaps.
+    // Grow on demand at chests/shops, or reserve up front for a saved kit.
     private void ReserveInitialSlots(IRNSReloaded g) {
         ReserveInitialPotions(g);
         var capacity=g.FindGlobalValue("lootSlotCount");

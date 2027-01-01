@@ -71,6 +71,7 @@ public unsafe partial class Mod : IMod {
         unaffordableLabel = new RValue($"Need {Price} Gold");
         purchaseSound = game.ExecuteCodeFunction("asset_get_index", [new RValue("sound_purchase")]) ?? new RValue(-1);
         InitExpandedRows(game);
+        InitHotbarLifecycle(game);
         InitNormalizedInput(game);
         InitLobbyOptions(game);
         InstallRewardGuards(game);
@@ -93,7 +94,10 @@ public unsafe partial class Mod : IMod {
     }
 
     private RValue* OpenStore(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
-        if(gameRef?.TryGetTarget(out var capacityGame)==true) ReserveLoot(capacityGame!,self);
+        if(gameRef?.TryGetTarget(out var capacityGame)==true) {
+            ReserveLoot(capacityGame!,self);
+            if(Number(capacityGame!,"potionSlotCount") is >0 and <9) GrowPotions(capacityGame!,self,9);
+        }
         shopOpen = true;
         previewLog=potionLog=0;
         lastForecastShop="";

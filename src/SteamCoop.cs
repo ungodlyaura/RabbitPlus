@@ -192,6 +192,13 @@ public unsafe partial class Mod {
                 try { PrepareExpandedGlobals(game!); } catch(Exception e) { StatWarning("player global arrays",e); }
                 ReserveInitialSlots(game!);
                 return;
+            case "gml_Object_obj_hotbarSlot_CleanUp_0":
+                if(args.Self!=null) {
+                    lastCleanupInstance=args.Self->ID;
+                    lastCleanupSlot=FieldInt(game!,args.Self,"uniqueId");
+                    lastCleanupPlayer=FieldInt(game!,args.Self,"playerId");
+                }
+                return;
             case "gml_Object_obj_hotbarSystemPlayer_Create_0":
                 ReserveInitialSlots(game!);
                 return;
