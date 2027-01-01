@@ -18,7 +18,8 @@ public unsafe partial class Mod {
         RValue* Filter(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
             var ret=input!.OriginalFunction(s,o,r,n,a);
             if(ret==null || !ret->ToBool() || s==null || n!=3) return ret;
-            if(boardOpen && boardPlayer>=0 && a[2]->ToLong(-1)==boardPlayer) {
+            if(s->ID==stationId && a[0]->ToLong(-1)==16 && a[1]->ToLong(-1)==0) {
+                if(!previewMenu && !debugOpen && Number(g,"uiState")==3)stationRequest.Arm(stationPause,1,Environment.TickCount64);
                 *ret=new RValue(false);return ret;
             }
             // scr_input_check_p(action, mode, player). Only filter held skill

@@ -16,7 +16,7 @@ public unsafe partial class Mod {
     private SavedPlayer[]? victoryParty;
     private int victoryDifficulty;
     private bool testVictory;
-    private readonly VictoryRequest victoryRequest=new();
+    private readonly NativeMenuRequest victoryRequest=new();
     private IHook<ScriptDelegate>? pauseInputHook,midrunMenuHook,victoryMenuHook;
     private void TestVictoryShortcut(IRNSReloaded g,CInstance* pause) {
         if(!settings.Endless || pauseInputHook==null || pause==null || voting || loopPending || carryParty!=null ||
@@ -38,6 +38,9 @@ public unsafe partial class Mod {
         JoinLog($"Ctrl+End armed native pause notch={notch} class={stock.Character} loop={loop}");
     }
     private RValue* CheckPauseInput(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
+        if(stationRequest.Armed && s!=null && n==2 && stationRequest.Press(s->ID,a[0]->ToLong(-1),a[1]->ToLong(-1),Environment.TickCount64)) {
+            *r=new RValue(true);return r;
+        }
         if(victoryRequest.Armed && s!=null && n==2 && a!=null && a[0]!=null && a[1]!=null &&
            victoryRequest.Press(s->ID,a[0]->ToLong(-1),a[1]->ToLong(-1),Environment.TickCount64)) {
             JoinLog("Ctrl+End accepted by native pause button");
@@ -47,6 +50,10 @@ public unsafe partial class Mod {
         return pauseInputHook!.OriginalFunction(s,o,r,n,a);
     }
     private RValue* MidrunMenu(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
+        if(stationRequest.Waiting && gameRef?.TryGetTarget(out var stationGame)==true &&
+            stationRequest.Consume(CurrentShop(stationGame!),Environment.TickCount64)) {
+            OpenStationMenu(stationGame!,s);return r;
+        }
         if(victoryRequest.Waiting && gameRef?.TryGetTarget(out var game)==true &&
            victoryRequest.Consume(CurrentShop(game!),Environment.TickCount64) &&
            !steamHost && !steamClient && !coopLobby.IsReady && game!.utils.GetNumPlayers()==1 && !voting && carryParty==null) {

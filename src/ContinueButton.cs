@@ -70,6 +70,7 @@ public unsafe partial class Mod {
     }
 
     private RValue* MakeTitleButton(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
+        if(n==9 && a[0]->Type==RValueType.String && gameRef?.TryGetTarget(out var sprites)==true && sprites!.GetString(a[0])=="options")gearSprite=*a[2];
         if(buildingControls && n==9 && a[0]->Type==RValueType.String &&
             gameRef?.TryGetTarget(out var controlsGame)==true && controlsGame!.GetString(a[0])=="reset_controls")
             return MakeControlsButtons(controlsGame,s,o,r,n,a);

@@ -40,7 +40,7 @@ Check(Enumerable.Range(-1,7).All(i=>SkinColors.Border(i)==0) && SkinColors.Borde
 Check(new[]{6,7,8,9}.Select(i=>SkinColors.Border(i)).SequenceEqual([0x4545FF,0xFF62C2,0x43CBFF,0x43CBFF]),"Hard, Lunar and Extra borders by palette ID");
 Check(Enumerable.Range(0,4).Select(EndlessRules.Health).SequenceEqual([1,4,16,64]),"exponential health per repeat");
 Check(Enumerable.Range(0,4).Select(EndlessRules.Speed).SequenceEqual([1,1.1,1.2,1.3]),"linear enemy speed");
-var request=new VictoryRequest();
+var request=new NativeMenuRequest();
 request.Arm(44,33,100);
 Check(!request.Press(43,18,0,101) && !request.Press(44,19,0,102) && !request.Press(44,18,1,103),"unrelated controls unchanged");
 Check(request.Press(44,18,0,104) && !request.Press(44,18,0,105) && request.Consume(33,300) && !request.Consume(33,301),"one victory per request");

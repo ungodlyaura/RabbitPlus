@@ -2,7 +2,7 @@ namespace RabbitSteel.ShopReroll;
 
 // A request applies only to this pause button and this room. Expire it
 // quickly if the game blocks pause or the scene changes during the fade.
-internal sealed class VictoryRequest {
+internal sealed class NativeMenuRequest {
     private long deadline;
     private int button,scene;
     public bool Armed {get;private set;}

@@ -7,10 +7,9 @@ public unsafe partial class Mod {
     private IHook<ScriptDelegate>? makeLimit,changeLimit;
     private int LobbyLimit=>settings.LobbySize is >=1 and <=4?settings.LobbySize:PartyLayout.Current.Slots;
     private uint? localRules;
-    private bool boardOpen;
-    private int boardRow;
-    private long lobbyFrame;
     private void InitLobbyOptions(IRNSReloaded g) {
+        if(!g.addScriptHook("scr_runmenu_make_selector",MakeOptionSelector,out makeSelector) ||
+            !g.addScriptHook("scr_questcontroller_spawn_trinket_npc",SpawnStation,out spawnStation))JoinLog("station hooks unavailable");
         if(!g.addScriptHook("scr_runmenu_lobbysettings_playernum",ChangeCapacity,out changeLimit) ||
            !g.addScriptHook("scr_runmenu_make_radio",MakeCapacity,out makeLimit)) JoinLog("lobby capacity selector unavailable");
     }
@@ -60,6 +59,6 @@ public unsafe partial class Mod {
     private void RestoreLocalRules() {
         if(localRules is {} saved)ApplyRules(saved);
         localRules=null;
-        boardOpen=false;
+        stationId=-1;stationRequest.Clear();
     }
 }

@@ -14,16 +14,22 @@ public unsafe partial class Mod {
         if(loop>0 && eventName!=null) ObserveTimingEvent(game!,args.Self,eventName);
         switch (eventName) {
             case "gml_Object_obj_mouse_display_Draw_75":
-                try { DrawLobbySettings(game!); } catch(Exception e) { boardOpen=false; StatWarning("lobby settings",e); }
-                if(boardOpen) return;
                 DebugPanel(game!);
                 try { EndlessHud(game!); } catch(Exception ex) { StatWarning("endless HUD",ex); }
                 try { PreviewPanel(game!); DrawInventoryDps(game!); } catch(Exception e) { previewMenu=false; StatWarning("DPS panel",e); }
                 return;
-            case "gml_Object_obj_notchExStartTraining_Step_0":
-            case "gml_Object_obj_notchExToybox_Step_0":
-            case "gml_Object_obj_notchExStart_Step_0":
-                lobbyFrame=Environment.TickCount64; return;
+            case "gml_Object_obj_npc_Create_0":
+                if(spawningStation) {stationId=args.Self->ID;stationNamed=false;}
+                return;
+            case "gml_Object_obj_npc_Draw_0":
+                if(args.Self->ID==stationId)StationDraw(game!,args.Self);
+                return;
+            case "gml_Object_obj_runMenuSelector_Create_0":
+                if(bindingSelector==16)opacityId=args.Self->ID;
+                else if(bindingSelector>=0)ruleSelectors[args.Self->ID]=bindingSelector;
+                return;
+            case "gml_Object_obj_runMenuSelector_Step_0":
+                RuleStep(game!,args.Self);return;
             case "gml_Object_obj_notchExDefeat_Create_0":
                 ResetDebug(game!);
                 voting=loopPending=false;
@@ -53,6 +59,7 @@ public unsafe partial class Mod {
                 if (settings.Support) UpdateReportLifetime(game!,args.Self);
                 return;
             case "gml_Object_obj_pauseButton_Step_0":
+                stationPause=args.Self->ID;
                 TestVictoryShortcut(game!,args.Self);
                 return;
             case "gml_Object_obj_runMenuButton_Step_0":
@@ -61,6 +68,7 @@ public unsafe partial class Mod {
                 if(args.Self!=null && args.Self->ID==newRunId) TestContinue(game!,args.Self);
                 return;
             case "gml_Object_obj_runMenuButton_Create_0":
+                if(makingReturn) { returnButton=args.Self;return; }
                 if(creatingControlsReset) { resetCreated=args.Self; return; }
                 if(creatingNormalize) { normalizeCreated=args.Self;normalizeButton=args.Self->ID; return; }
                 if(creatingLoop) { createdLoop=args.Self; return; }
@@ -143,7 +151,7 @@ public unsafe partial class Mod {
                 }
                 return;
             case "gml_Object_obj_notchExStart_CleanUp_0":
-                lobbyFrame=0; boardOpen=false;
+                stationId=-1;stationRequest.Clear();
                 if (joinHooks && (hostController || clientController)) {
                     inRun=true;
                     joinable=false;

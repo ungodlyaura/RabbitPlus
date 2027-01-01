@@ -26,7 +26,9 @@ Everyone in co-op needs the same game and Rabbit+ versions. Use a **Friends Only
 
 ## Controls
 
-Click **Rabbit+ Settings** above the training dummy or walk up and press **Enter / Y**. The host changes lobby rules. Everyone can view them and set their own teammate opacity.
+Walk up to the **Rabbit+** gear above the training dummy and use the same interact button as Trinkets. The host can change lobby rules. Guests can view them.
+
+To choose how transparent teammates become, open **Options → Faded Allies**. This setting is personal.
 
 | Action | Shortcut |
 | --- | --- |

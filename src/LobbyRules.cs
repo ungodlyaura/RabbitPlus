@@ -7,7 +7,7 @@ internal static class LobbyRules {
         "Refresh shop","Freeze upgrade or potion","Chest reroll","Late join",
         "Reconnect","Shared loot","Ten-item opening chest","Permanent potions (2x price)",
         "Unlimited equipment","Endless mode","Endless protection limits","Half gold in Endless",
-        "DPS estimates","Host debug menu","Choose missed items","Support statistics"];
+        "DPS estimates","Host debug menu","Missed loot","Support statistics"];
     internal static uint Pack(Settings s) {
         bool[] flags=[s.Refresh,s.Freeze,s.Chest,s.Join,s.Reconnect,s.SharedLoot,s.BigChest,
             s.LongPotions,s.UnlimitedLoot,s.Endless,s.ProtectionLimits,s.HalfGold,s.ShowDps,
