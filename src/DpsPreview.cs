@@ -84,7 +84,7 @@ public unsafe partial class Mod {
         if(partyPreviews.TryGetValue(p,out var seen) && seen.Inventory==runInventoryId && seen.Until>now) return seen.Kit;
         List<Attack[]> members=[];
         List<string> ids=[];
-        for(int other=0;other<Math.Min(4,g.utils.GetNumPlayers());other++) {
+        for(int other=0;other<Math.Min(PartyLayout.Current.Slots,g.utils.GetNumPlayers());other++) {
             if(other==p || PreviewStock(g,other,now) is not {} stock ||
                 !LoadKit(g,stock,out var kit,out var keys)) continue;
             double factor=g.ExecuteScript("scr_player_levelmult_calc",runInventory,runInventory,[new RValue((double)other)])?.ToDouble()??1;
@@ -107,7 +107,7 @@ public unsafe partial class Mod {
             int who=FieldInt(g,s,offer.Slot>=0?"myPlayerId":"playerId");
             if(who>=0 && who<g.utils.GetNumPlayers()) p=who;
         }
-        if(p<0 || p>=4) return "";
+        if(!PartyLayout.Current.Contains(p) || p>=g.utils.GetNumPlayers()) return "";
         int row=(int)PlayerSelection(g,runInventory,"highlightRow",p);
         if(nativeChestOpen && row!=PartyLayout.Current.Loot(p) && offer.Slot<0 && ReadOfferRow(g,runInventory,ChestRow)?.Contains((long)id)==true) row=ChestRow;
 

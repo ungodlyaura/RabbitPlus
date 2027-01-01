@@ -56,6 +56,7 @@ public unsafe partial class Mod {
     private void LayoutStep(IRNSReloaded g,CInstance* inv) {
         int count=g.utils.GetNumPlayers();
         if(count>4 || nativePanelWidth>0) FitPartyHud(g,count);
+        if(count>4) EnsurePartyInfo(g,count);
         if(layoutId!=inv->ID || count is <1 or >PartyLayout.MaxSlots) {
             layoutId=inv->ID; layoutPlayers=count; layoutDelay=count>1?3:0;
             Array.Fill(selectedBeforeResize,(-1,-1));

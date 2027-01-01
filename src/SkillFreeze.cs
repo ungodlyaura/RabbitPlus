@@ -196,7 +196,7 @@ public unsafe partial class Mod {
         argv[1]->ToLong(-1) == slot;
 
     private RValue* FreezeVerticalPosition(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
-        var ret = getYHook!.OriginalFunction(self, other, result, argc, argv);
+        var ret = PartyPosition(getYHook!,false,self,other,result,argc,argv);
         if (IsFrozenPosition(argc, argv) && ret != null && ret->Type == RValueType.Real &&
             gameRef?.TryGetTarget(out var game) == true) {
             var y = game!.ExecuteScript("scr_itemsys_getposy", self, other, argc, argv);
@@ -211,7 +211,7 @@ public unsafe partial class Mod {
             *result = new RValue(-4096.0);
             return result;
         }
-        return getXHook!.OriginalFunction(self, other, result, argc, argv);
+        return PartyPosition(getXHook!,true,self,other,result,argc,argv);
     }
 
     private RValue* DrawShopSparkles(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {

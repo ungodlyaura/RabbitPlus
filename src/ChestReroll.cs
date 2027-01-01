@@ -553,6 +553,10 @@ public unsafe partial class Mod {
     }
 
     private RValue* UpdateRerollInfo(CInstance* self, CInstance* other, RValue* result, int argc, RValue** argv) {
+        if(PartyLayout.Current.Slots>4 && gameRef?.TryGetTarget(out var infoGame)==true && !PartyInfoReady(infoGame!,infoGame!.utils.GetNumPlayers())) {
+            if(result!=null) *result=new RValue(0.0);
+            return result;
+        }
         if(IsChestInventory(self) && !openingChest && gameRef?.TryGetTarget(out var focus)==true)
         {
             if(gridRewards>5) Assign(focus!,self,"lootSmallStrings",new RValue(false));
@@ -563,8 +567,8 @@ public unsafe partial class Mod {
 
         var selected = game!.FindValue(self, "highlightSlot");
         var player = coopChestActive || displayedPage!=null ? coopChestPlayer : 0;
-        var index = selected != null && selected->Type == RValueType.Array && player < selected->ArrayLength()
-            ? selected->Get(player) : selected;
+        var index = selected != null && selected->Type == RValueType.Array && player >= 0 && player < selected->ArrayLength()
+            ? selected->Get(player) : null;
         if (index == null) return chestInfoHook!.OriginalFunction(self, other, result, argc, argv);
         var saved = *index;
         *index = new RValue(-1.0);

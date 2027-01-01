@@ -17,6 +17,11 @@ internal static class PartyChecks {
 
     static void Simulate(PartyLayout layout,Attack[][]? kits) {
         int n=layout.Slots,last=n-1;
+        for(int row=-1;row<=layout.RowCount;row++) {
+            bool extra=layout.ExtraRow(row,out int owner,out int alias);
+            Check(extra==(row>=3 && row<layout.RowCount && (row-3)%n>=4),"extra HUD row detection");
+            if(extra) Check(layout.Row((row-3)/n,owner)==row && alias==layout.Row((row-3)/n,3),"HUD row group and owner");
+        }
         int[] players=Enumerable.Range(0,n).ToArray();
         foreach(double screen in new[]{1280d,1920d}) {
             double half=Math.Floor((screen-32)/n)/2;

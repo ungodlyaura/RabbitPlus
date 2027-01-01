@@ -19,6 +19,9 @@ public unsafe partial class Mod {
 
     private IHook<ScriptDelegate>? expandedWeaponsHook,expandedPlaceHook;
     private void InitExpandedRows(IRNSReloaded g) {
+        g.addScriptHook("scr_itemsys_getposx",PartyX,out partyXHook);
+        g.addScriptHook("scr_itemsys_getposy",PartyY,out partyYHook);
+        g.addScriptHook("scr_itemsys_is_player_row",IsPartyRow,out partyRowHook);
         if(!g.addScriptHook("scr_itemsys_place_item_in_row",PlaceExpandedItem,out expandedPlaceHook))
             JoinLog("expanded item placement hook unavailable");
         if(!g.addScriptHook("scr_itemsys_create_defweapon",ExpandedDefaultWeapons,out expandedWeaponsHook))

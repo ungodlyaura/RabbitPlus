@@ -62,19 +62,11 @@ public unsafe partial class Mod {
                 refreshLootInfo=true;
                 refreshedLootInfo.Clear();
             }
-            var displays=g.FindValue(runInventory,"infoDisplay");
-            if(displays!=null && displays->Type==RValueType.Array) {
-                for(int j=0;j<displays->ArrayLength();j++) {
-                    var display=displays->Get(j);
-                    if(display!=null && display->Type==RValueType.Object && display->Object!=null)
-                        g.ExecuteScript("scr_infoviewob_nodata",display->Object,runInventory,[]);
-                }
-                g.ExecuteScript("scr_itemsys_update_info",runInventory,runInventory,[]);
-            }
+            RefreshPartyDescriptions(g);
         }
         if(!previewEnabled || g.utils.GetNumPlayers()<1) { inventoryLabel=""; return; }
         int p=LocalShopPlayer(g,runInventory);
-        if(p is <0 or >3) { inventoryLabel=""; return; }
+        if(!PartyLayout.Current.Contains(p) || p>=g.utils.GetNumPlayers()) { inventoryLabel=""; return; }
         var hidden=Cell(g.FindValue(runInventory,"playerInvHidden"),p);
         bool visible=hidden!=null && !hidden->ToBool();
         if(!visible) inventoryLabel="";

@@ -189,6 +189,9 @@ public unsafe partial class Mod {
                 SaveClear(game!,args.Self);
                 if (joinHooks) AlignSpectator(game!,args.Self);
                 return;
+            case "gml_Object_obj_inventoryInfo_Create_0":
+                if(creatingPartyInfo) createdPartyInfo=args.Self;
+                return;
             case "gml_Object_obj_itemSystem_Create_0":
                 try { PrepareExpandedGlobals(game!); } catch(Exception e) { StatWarning("player global arrays",e); }
                 ReserveInitialSlots(game!);

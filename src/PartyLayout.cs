@@ -17,6 +17,14 @@ internal sealed class PartyLayout {
     }
     public static double Center(double screen,int count,int slot)=>Math.Round(16+(screen-32)/count*(slot+.5));
     public bool Contains(int p)=>p>=0 && p<Slots;
+    public bool ExtraRow(int row,out int player,out int alias) {
+        player=alias=-1;
+        if(Slots<=NativeSlots || row<3 || row>=3+Groups*Slots) return false;
+        player=(row-3)%Slots;
+        if(player<NativeSlots) return false;
+        alias=row-player+NativeSlots-1;
+        return true;
+    }
     public int Row(int group,int player) {
         if(!Contains(player)) throw new ArgumentOutOfRangeException(nameof(player));
         if(group<0 || group>=Groups) throw new ArgumentOutOfRangeException(nameof(group));

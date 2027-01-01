@@ -72,7 +72,7 @@ public unsafe partial class Mod {
         if(runInventory==null || g.ExecuteCodeFunction("instance_exists",[new RValue((double)runInventoryId)])?.ToBool()!=true ||
            g.utils.GetNumPlayers()<1) return ["Select a character to see a rotation."];
         int p=LocalShopPlayer(g,runInventory);
-        if(p is <0 or >3 || PreviewStock(g,p,Environment.TickCount64) is not {} snap ||
+        if(!PartyLayout.Current.Contains(p) || p>=g.utils.GetNumPlayers() || PreviewStock(g,p,Environment.TickCount64) is not {} snap ||
            !LoadKit(g,snap,out var kit,out var keys)) return ["Waiting for equipped skills."];
         var forecast=predictions.Get(string.Join(',',keys),kit,previewOptions,party:PartyForPreview(g,p));
         if(forecast==null) {nextPanelRefresh=Environment.TickCount64+40;return ["Comparing rotations..."];}

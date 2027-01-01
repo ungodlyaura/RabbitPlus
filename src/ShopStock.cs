@@ -30,14 +30,7 @@ public unsafe partial class Mod {
     }
 
     private static void RefreshStoreDisplay(IRNSReloaded game, CInstance* inventory) {
-        var displays = game.FindValue(inventory, "infoDisplay");
-        if (displays != null && displays->Type == RValueType.Array) {
-            for (var i = 0; i < displays->ArrayLength(); i++) {
-                var display = displays->Get(i);
-                if (display != null && display->Type == RValueType.Object && display->Object != null)
-                    game.ExecuteScript("scr_infoviewob_nodata", display->Object, inventory, []);
-            }
-        }
+        RefreshPartyDescriptions(game);
         game.ExecuteScript("scr_itemsys_update_selectable", inventory, inventory, [new RValue(false)]);
         game.ExecuteScript("scr_itemsys_update_highlightpoints", inventory, inventory, []);
         game.ExecuteScript("scr_itemsys_update_info", inventory, inventory, []);
