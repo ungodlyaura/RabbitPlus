@@ -22,6 +22,11 @@ internal static class PartyChecks {
             Check(extra==(row>=3 && row<layout.RowCount && (row-3)%n>=4),"extra HUD row detection");
             if(extra) Check(layout.Row((row-3)/n,owner)==row && alias==layout.Row((row-3)/n,3),"HUD row group and owner");
         }
+        foreach(int buyer in Enumerable.Range(0,n))
+            for(int row=0;row<layout.RowCount;row++)
+                Check(layout.CanEditRow(buyer,row)==(row<3 || (row-3)%n==buyer),"inventory ownership");
+        Check(!PartyLayout.CanBuyGem(0,24) && !PartyLayout.CanBuyGem(23,24) &&
+              !PartyLayout.CanBuyGem(24,0) && PartyLayout.CanBuyGem(24,24),"gem wallet");
         int[] players=Enumerable.Range(0,n).ToArray();
         foreach(double screen in new[]{1280d,1920d}) {
             double half=Math.Floor((screen-32)/n)/2;

@@ -106,9 +106,19 @@ public unsafe partial class Mod {
         *current=new RValue(now+extra);
         *start=new RValue(start->ToDouble()-extra);
     }
+    private long lastPatternAction=-1;
+    private int lastPatternId=-1,lastPatternTeam=-1,lastPatternPlayer=-1;
     private void HookAttackSource(IRNSReloaded g,string script) {
         IHook<ScriptDelegate>? hook=null;
         RValue* Source(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
+            if(s!=null && s->ID!=lastPatternId && (steamClient || steamHost) &&
+               script is "scr_pattern_update" or "scr_pattern_update_external") {
+                lastPatternId=s->ID;
+                lastPatternTeam=FieldInt(g,s,"teamId");
+                lastPatternPlayer=FieldInt(g,s,"playerId");
+                var action=g.FindValue(s,"actionScript");
+                lastPatternAction=action==null?-1:action->Type==RValueType.Ref?action->Int64:action->ToLong(-1);
+            }
             if(loop<=0 || s==null) return hook!.OriginalFunction(s,o,r,n,a);
             bool prior=enemyScript;
             enemyScript=acceleratedObjects.Contains(s->ID);

@@ -137,6 +137,7 @@ public unsafe partial class Mod {
             case "gml_Object_obj_notchExBattle_Step_0":
             case "gml_Object_obj_notchExLoot_Step_0":
                 if (completedEntry!=null) RestoreCompletedRoom(game!,args.Self);
+                else if(battleRoom && spectatorWin!=null) FinishSpectatorBattle(game!,args.Self);
                 else if(lootRoom && bootstrapNotch>=0) FinishSpectatorChest(game!,args.Self);
                 return;
             case "gml_Object_obj_notchExLoot_Create_0":
@@ -298,6 +299,7 @@ internal sealed unsafe class SteamCoopLobby {
     // A dead native client can remain in socketMap until its next admission.
     // Keep the tombstone across empty roster polls, but never across lobbies.
     private readonly HashSet<long> departed=[];
+    public bool ReusingSlot(long slot)=>departed.Contains(slot);
     public void ClientChanged(long slot,bool admitted) {
         if(slot is <0 or >255) return;
         if(admitted) departed.Remove(slot); else departed.Add(slot);

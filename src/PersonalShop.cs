@@ -104,7 +104,22 @@ public unsafe partial class Mod {
     }
     private RValue* BuyUpgrade(IRNSReloaded g,CInstance* inv,CInstance* other,RValue* result,int n,RValue** a) {
         int player=(int)a[0]->ToLong(-1),slot=(int)a[2]->ToLong(-1);
-        if(!PartyLayout.Current.Contains(player))return chestPickupHook!.OriginalFunction(inv,other,result,n,a);
+        if(!PartyLayout.Current.Contains(player) || slot<0 || slot>LastUpgrade) {
+            if(result!=null) *result=new RValue(-1.0);
+            return result;
+        }
+        // Check after installing the buyer's shelf, before native pickup
+        // grants the upgrade and clamps a negative wallet to zero.
+        if(slot>=FirstUpgrade) {
+            var funds=GetShopGold(g,player);
+            long balance=funds==null?-1:funds->ToLong(-1);
+            double price=At(g.FindValue(inv,"storeSlotCost"),slot);
+            if(!PartyLayout.CanBuyGem(balance,price)) {
+                JoinLog($"blocked gem purchase player={player} slot={slot} gold={balance} price={price}");
+                if(result!=null) *result=new RValue(-1.0);
+                return result;
+            }
+        }
         bool potion=slot is >=FirstFreezable and <FirstUpgrade;
         var ice=coopLobby.IsReady?personalFrozen.GetValueOrDefault(player):frozenUpgrade;
         if(!potion && ice?.Slot!=slot) return chestPickupHook!.OriginalFunction(inv,other,result,n,a);

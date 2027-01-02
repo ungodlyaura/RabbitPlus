@@ -139,7 +139,7 @@ public unsafe partial class Mod {
             if(allies==null || allies->Type!=RValueType.Array || allies->ArrayLength()!=5) continue;
             for(int i=5;i<=width;i++) allies->ArrayPush([CopySlot(*allies->Get(4))]);
         }
-        foreach(var name in new[]{"uiCharX","uiCharY","uiCharAlpha","playerLv","playerGold","playerExp","playerExpNext",
+        foreach(var name in new[]{"uiCharX","uiCharY","uiCharAlpha","bfCharAlpha","effCharAlpha","hbNumberAlpha","inputS2I","playerLv","playerGold","playerExp","playerExpNext",
             "playerDpsMaxMT","playerDpsMaxST","playerDamageMax","playerTrinket","playerRing","inputP2I",
             "hbAutoOn","plThornFaded","plThornGood","plThornActive"}) {
             var array=g.FindGlobalValue(name);

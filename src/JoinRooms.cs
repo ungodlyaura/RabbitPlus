@@ -5,7 +5,18 @@ namespace RabbitSteel.ShopReroll;
 
 public unsafe partial class Mod {
     private bool battleRoom,lootRoom,storeRoom,lootClosed,refreshPorts;
-    private JoinFrame? completedEntry;
+    private JoinFrame? completedEntry,spectatorWin;
+    private void FinishSpectatorBattle(IRNSReloaded g,CInstance* room) {
+        if(!clientController || !battleRoom || battleCleared || spectatorWin is not {} f ||
+           !coopLobby.IsReady || Number(g,"gameState")!=5 || RemovalMask(g)!=0 ||
+           !JoinRules.SpectatorVictory(f,bootstrapNotch,CurrentShop(g),Number(g,"clientOwnId"),g.utils.GetNumPlayers()) ||
+           LocalShopPlayer(g,room)>=0) return;
+        spectatorWin=null;
+        JoinLog($"spectator matching host victory notch={f.Notch} state={f.Scene} latest={phase?.Notch}");
+        // Use the same transfer as scr_notchexbattle_update_battle so native
+        // cleanup stops attacks and the free state creates its normal exit.
+        g.ExecuteScript("scr_notchexbattle_victory_transfer",room,room,[]);
+    }
     // A spectator joining an open roll never receives its native close
     // callback. Wait for the host to finish, including roster compaction.
     private void FinishSpectatorChest(IRNSReloaded g,CInstance* room) {
@@ -46,6 +57,7 @@ public unsafe partial class Mod {
 
     private bool SafeToSpawn(IRNSReloaded g) {
         var count=g.utils.GetNumPlayers();
+        if (clientController && battleRoom && !battleCleared) return false;
         if (clientController && (phase is not {Free:true,Removing:0} || phase.Notch!=CurrentShop(g) || entering!=null)) return false;
         return JoinRules.CanSpawn(postBattle && !shopOpen && Number(g,"uiState")==3,
             RemovalMask(g),Environment.TickCount64-rosterChanged,count,clientController?phase!.Party:count);

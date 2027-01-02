@@ -73,6 +73,18 @@ static class EndlessSyncChecks {
         var scores=new JoinFrame("supportTotals",6,Scores:Enumerable.Repeat(new Contribution(6600,610,1.5,1,20),8).ToArray());
         var raw=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(scores);
         Require(JoinFrame.Parse(scores.Encode(),false)?.Scores?.SequenceEqual(scores.Scores!)==true,"compact stats");
+        var win=new JoinFrame("phase",13,Party:4,Late:true,Battle:true,Scene:6,Recipient:5);
+        bool Match(JoinFrame f)=>JoinRules.SpectatorVictory(f,13,13,5,4);
+        Require(Match(win) && Match(win with {Scene=1,Finished=true}) &&
+            !Match(win with {Scene=5}) && !Match(win with {Late=false}) &&
+            !Match(win with {Notch=14}) && !Match(win with {Party=5}) &&
+            !Match(win with {Recipient=2}) && !Match(win with {Removing=1}),"late spectator victory");
+        var boundary=new ProceedRecovery();
+        var shop=win with {Notch=15,Position=0,Store=true,Battle=false,Scene=1};
+        for(int i=0;i<3;i++) boundary.Observe(13,shop,i*1000);
+        Require(!boundary.Ready(13,2000),"no cross-room recovery for normal joins");
+        for(int i=0;i<3;i++) boundary.Observe(13,shop,i*1000,true);
+        Require(boundary.Ready(13,2000) && !boundary.Ready(14,2000),"recover only the missed battle exit");
         var recovery=new ProceedRecovery();
         var f=new JoinFrame("phase",7,Party:2);
         recovery.Observe(6,f,0);

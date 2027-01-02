@@ -33,6 +33,7 @@ public unsafe partial class Mod {
         if(gameRef?.TryGetTarget(out var rulesGame)==true && CurrentShop(rulesGame!)==1 &&
            resume==null && remoteRoute==null && EasierRules && !steamClient && !clientController)
             MarkAssisted("lobby rules");
+        spectatorWin=null;
         ResetLootClock();
         if(reattached.Count>0 && gameRef?.TryGetTarget(out var exiting)==true)
             ReleaseReturnees(exiting!);

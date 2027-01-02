@@ -138,9 +138,12 @@ internal sealed class ProceedRecovery {
     private int target=-1,observations;
     private long first,last;
     internal void Clear() {target=-1; observations=0;}
-    internal void Observe(int local,JoinFrame host,long now) {
-        if(local<=1 || host.Notch!=local+1 || host.Removing!=0) {Clear();return;}
-        if(target!=host.Notch || now-last>2600) {first=now; observations=0; target=host.Notch;}
+    internal void Observe(int local,JoinFrame host,long now,bool leavingAdmission=false) {
+        // At a hallway boundary the host passes through a transition room
+        // before the shop. Only authorize the first local exit, never skip it.
+        bool crossing=leavingAdmission && host.Late && host.Store && host.Position==0 && host.Notch==local+2;
+        if(local<=1 || host.Notch!=local+1 && !crossing || host.Removing!=0) {Clear();return;}
+        if(target!=local+1 || now-last>2600) {first=now; observations=0; target=local+1;}
         last=now;observations++;
     }
     internal bool Ready(int local,long now)=>target==local+1 && observations>=3 && now-first>=1800 && now-last<=1500;

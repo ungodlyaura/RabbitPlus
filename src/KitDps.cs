@@ -439,26 +439,23 @@ internal static partial class KitDps {
             int source=r.Item.Key.StartsWith("mv_hammer_") && r.Has("instead uses") ?
                 (r.Has("instead uses your Primary")?0:1) : -1;
             if(source>=0) r.Power=kit[source].Damage*Math.Max(1,r.Item.A);
+            int damageSlot=source>=0?source:i;
             double bonus=0,flat=0;
             foreach(var x in kit) {
-                if(x.Key!="it_heavens_codex" && x.Stats is {Length:>=8} stats) {
-                    bonus+=stats[2+Math.Min(i,4)]+stats[7];
-                    // A shared all-ability modifier is already represented above.
-                    if(source>=0 && (stats[2+source]!=stats[2+i] || stats[2]!=stats[3] || stats[2]!=stats[4] || stats[2]!=stats[5]))
-                        bonus+=stats[2+source];
-                }
+                if(x.Key!="it_heavens_codex" && x.Stats is {Length:>=8} stats)
+                    bonus+=stats[2+Math.Min(damageSlot,4)]+stats[7];
                 if(x.Key is "mv_hblade_3_emerald" or "mv_wizard_3_emerald" or "mv_dancer_3_emerald" or "mv_hammer_3_emerald"
-                    && i<4 && !(x.Stats is {Length:>7} st && (st[7]!=0 || st[2+i]!=0))) bonus+=x.A;
+                    && i<4 && !(x.Stats is {Length:>7} st && (st[7]!=0 || st[2+damageSlot]!=0))) bonus+=x.A;
                 if(x.Key=="it_stoneplate_armor") bonus+=.2;
                 if(x.Key=="it_strawberry_cake") bonus+=x.B*x.C;
-                if(x.Key=="it_royal_staff" && i==2 && x.B>0) bonus+=x.A*Math.Floor(kit[0].Gold/x.B);
+                if(x.Key=="it_royal_staff" && damageSlot==2 && x.B>0) bonus+=x.A*Math.Floor(kit[0].Gold/x.B);
                 if(x.Key=="it_venom_hood") {
                     if(i<4) flat+=x.A;
                     if(r.Dot>0) r.Dot+=x.B;
                     if(r.Bleed>0) r.Bleed+=x.B;
                 }
                 if(x.Key=="it_snipers_eyeglasses" || x.Key=="it_nightguard_gloves" && i==strongest) bonus+=x.A;
-                if(x.Key=="it_darkmage_charm" && i==2) bonus+=x.B;
+                if(x.Key=="it_darkmage_charm" && damageSlot==2) bonus+=x.B;
                 if(x.Key=="it_pyrite_earrings") bonus+=x.A+x.B*damagingLoot;
                 if(x.Key=="mv_assassin_1_emerald" && i!=1) {
                     flat+=x.A;
@@ -468,7 +465,7 @@ internal static partial class KitDps {
                 if(x.Key=="it_eaglewing_charm" && i<4) flat+=x.A;
                 if(x.Key=="it_kunoichi_hood") flat+=i<4?x.A:x.B;
                 if(x.Key=="it_shadow_bracelet" && r.Item.Hits>1) flat+=x.A;
-                if(x.Key=="it_ruby_circlet" && i==2) bonus+=x.A;
+                if(x.Key=="it_ruby_circlet" && damageSlot==2) bonus+=x.A;
                 if(x.Key=="it_gladiator_helmet" && r.Cd>0) bonus+=x.A;
                 if(x.Key=="it_pocketwatch" && i<4 && r.Gcd>0 && r.Gcd<=x.A) bonus+=x.B;
                 if(x.Key=="it_sacredstone_charm" && i<4 && r.Gcd>0 && r.Gcd>=x.A) bonus+=x.B;
@@ -850,7 +847,7 @@ internal static partial class KitDps {
             }
             if(i<4 && codexLeft>0 && power>0) {
                 if(hell) power+=30*x.Hits;
-                else if(i==2) power*=1.2;
+                else if(i==2 && !hammer) power*=1.2;
             }
             if(x.Key is "it_sun_sword" or "it_night_sword") activations[i]++;
             // Do not pay out the whole field or summon when the fight ends mid-effect.

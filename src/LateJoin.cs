@@ -27,13 +27,13 @@ public unsafe partial class Mod {
             AppDomain.CurrentDomain.UnhandledException+=(_,args)=> {
                 try {
                     if (args.ExceptionObject is Exception ex)
-                        joinWriter?.WriteLine($"{DateTime.UtcNow:O} unhandled {ex.GetType().FullName} terminating={args.IsTerminating} last event={lastNativeEvent} operation={hotbarOperation} lastHotbar={lastCleanupInstance} slot={lastCleanupSlot} p={lastCleanupPlayer} incomingAttack={netAttackPlayer}/{netAttackSlot}/{netAttackLength}\n{ex.StackTrace}");
+                        joinWriter?.WriteLine($"{DateTime.UtcNow:O} unhandled {ex.GetType().FullName} terminating={args.IsTerminating} last event={lastNativeEvent} pattern={lastPatternAction}/{lastPatternId} source={lastPatternTeam}/{lastPatternPlayer} operation={hotbarOperation} lastHotbar={lastCleanupInstance} slot={lastCleanupSlot} p={lastCleanupPlayer} incomingAttack={netAttackPlayer}/{netAttackSlot}/{netAttackLength}\n{ex.StackTrace}");
                 } catch (Exception) { /* Preserve the original exception. */ }
             };
         } catch (Exception ex) when (ex is UnauthorizedAccessException or IOException) {
             logger.PrintMessage("Rabbit+ file log unavailable, using Reloaded log",logger.ColorRed);
         }
-        JoinLog("v1.0.6 loaded, waiting for game scripts");
+        JoinLog("v1.0.7 loaded, waiting for game scripts");
     }
 
     private void TraceNative(IRNSReloaded g,string name) {
@@ -113,14 +113,14 @@ public unsafe partial class Mod {
             game.addScriptHook(scripts[5],HostChoose,out chooseHook) &&
             game.addScriptHook(scripts[6],ChooseClass,out classHook) &&
             game.addScriptHook(scripts[8],PackSpawn,out packSpawnHook);
-        foreach(var name in new[]{"scr_lobbyhost_add_socket","scr_lobbyhost_delete_socket","scr_lobbyhost_send_kick_buffer","scr_clientmap_delete","scrc_lb_leave","scrc_lb_assign_id",
+        foreach(var name in new[]{"scr_lobbyhost_add_socket","scr_lobbyhost_delete_socket","scrc_lb_lobbystatus","scrc_lb_remove_client","scr_lobbyhost_send_kick_buffer","scr_clientmap_delete","scrc_lb_leave","scrc_lb_assign_id",
             "scrc_lb_reject","scrc_lb_kick","scrc_h_adventure_set_data","scrc_h_adventure_set_hallway",
             "scrc_c_charselect_remove_player","scrc_h_charselect_remove_players","scr_allyremove_swap",
             "scrc_h_charselect_spawn_player","scr_charselect2_create_chooser","scr_charselect2_spawn_ally",
             "scr_runmenu_lobbyjoin_attempt_join","scr_steamcb_lobbystuff","scrc_h_adventure_proceed_forward"})
             TraceNative(game,name);
         coopLobby.Diagnostic=JoinLog;
-        JoinLog($"v1.0.6 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
+        JoinLog($"v1.0.7 hooks={joinHooks} features={settings.Flags} rewards={settings.Rewards}");
     }
 
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
@@ -176,7 +176,16 @@ public unsafe partial class Mod {
         if (joinHooks && hostController && inRun && n==1 && a[0]->ToLong(-1)>=0)
             pendingSpawnPackets.Add(a[0]->ToLong());
         if(hostController && n==1 && a[0]!=null) {
-            coopLobby.ClientChanged(a[0]->ToLong(-1),true);
+            long slot=a[0]->ToLong(-1);
+            // An existing socket bypasses add_socket's normal UDP reset.
+            // Clear the previous occupant's lastReceived and ping history once,
+            // before the host runs its 15-second lag check on the new session.
+            if(inRun && coopLobby.ReusingSlot(slot) && gameRef?.TryGetTarget(out var net)==true &&
+               slot!=Number(net!,"clientOwnId") && Cell(net!.FindValue(s,"lastReceived"),(int)slot)!=null) {
+                net.ExecuteScript("scr_udpcont_reset_client",s,o,[*a[0]]);
+                JoinLog($"reset reused socket timing slot={slot}");
+            }
+            coopLobby.ClientChanged(slot,true);
             nextJoinPulse=retryOpen=0;
         }
         sendingInfo.Clear();

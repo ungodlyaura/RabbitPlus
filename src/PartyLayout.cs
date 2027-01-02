@@ -25,6 +25,10 @@ internal sealed class PartyLayout {
         alias=row-player+NativeSlots-1;
         return true;
     }
+    public bool CanEditRow(int player,int row) =>
+        Contains(player) && row>=0 && (row<3 || row<3+Groups*Slots && (row-3)%Slots==player);
+    public static bool CanBuyGem(long gold,double price) =>
+        double.IsFinite(price) && price>0 && gold>=price;
     public int Row(int group,int player) {
         if(!Contains(player)) throw new ArgumentOutOfRangeException(nameof(player));
         if(group<0 || group>=Groups) throw new ArgumentOutOfRangeException(nameof(group));

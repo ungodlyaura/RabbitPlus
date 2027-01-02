@@ -109,6 +109,13 @@ internal static class JoinRules {
         slot<page.Items.Length+(page.CanReroll?1:0);
     public static bool CanSpawn(bool safe,int removing,long stableMs,int party,int expected,PartyLayout? layout=null) =>
         safe && removing==0 && stableMs>=600 && party==expected && party>=1 && party<(layout??PartyLayout.Current).Slots;
+    // A late spectator can still be in the countdown when the host wins.
+    // Keep the win latched through the hallway transition, but never use a
+    // different battle or a roster change as evidence for a local victory.
+    public static bool SpectatorVictory(JoinFrame f,int admission,int local,long recipient,int players) =>
+        f.Late && f.Battle && !f.Store && !f.Loot && admission>1 && f.Notch==admission && local==admission &&
+        f.Recipient==recipient && f.Removing==0 && f.Party==players &&
+        (f.Scene==6 || f.Finished && f.Scene==1);
     public static bool MatchesClear(JoinFrame f) =>
         f.Late && f.Finished && !f.Store && f.Route is {} route && route.Restorable() &&
         route.ClearedState==f.Scene && route.Total==f.Notch && route.Hall==f.Hall && route.Position==f.Position &&

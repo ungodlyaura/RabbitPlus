@@ -53,6 +53,7 @@ public unsafe partial class Mod {
         freshAdmissions.Clear(); spawnWaitUntil=0; pickerSteps.Clear(); pickerPulse=0;
         Array.Clear(nextStockStatus);
         occupants.Clear(); liveAllies.Clear(); palettes.Clear(); reattached.Clear();
+        spectatorWin=null;
         completedEntry=null;
         lockedPalette=nextAuto=0;
         nativeChestOpen=autoChooser=lootClosed=storeRoom=false;
@@ -225,7 +226,8 @@ public unsafe partial class Mod {
                 if(f.Late || f.Ineligible)lateParticipant=true;
                 restrictedPlayers=f.Restricted;
                 if(f.NativeHearts>0)defaultHearts=f.NativeHearts;
-                proceedRecovery.Observe(CurrentShop(g),f,Environment.TickCount64);
+                proceedRecovery.Observe(CurrentShop(g),f,Environment.TickCount64,
+                    battleRoom && bootstrapNotch==CurrentShop(g) && (battleCleared || spectatorWin!=null));
                 arrival.Observe(f);
                 if (phase!=f) JoinLog($"host phase build={f.ModBuild??"unknown"} slots={f.LootSlots}/{f.PotionSlots} notch={f.Notch} cursor={f.Hall}/{f.Position} late={f.Late} battle={f.Battle} loot={f.Loot} store={f.Store} finished={f.Finished} state={f.Scene} removing={f.Removing} party={f.Party} free={f.Free} local={CurrentShop(g)}");
                 if (lockedClass!=f.Character) JoinLog($"host class lock={f.Character}");
@@ -233,6 +235,9 @@ public unsafe partial class Mod {
                 lockedClass=f.Character;
                 lockedPalette=f.Palette;
                 phase=f;
+                if(clientController && battleRoom && !battleCleared &&
+                   JoinRules.SpectatorVictory(f,bootstrapNotch,CurrentShop(g),Number(g,"clientOwnId"),g.utils.GetNumPlayers()))
+                    spectatorWin=f;
                 inRun=true;
                 postBattle=f.Free;
                 if(f.Finished && f.Battle && f.Notch==CurrentShop(g) && reattached.Count>0)

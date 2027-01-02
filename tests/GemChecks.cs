@@ -42,6 +42,13 @@ static class GemChecks {
         if(Math.Abs(Wheel([..hammer,stone])/Wheel(hammer)-1.7)>.001 ||
             Math.Abs(Wheel([..hammer,stone,spear])-Wheel([..hammer,stone]))>.001)
             throw new Exception("Hammer copies Primary strength but not its burn");
+        var specialOnly=new Attack("it_test_special",0,0,Stats:[0,0,0,0,.75,0,0,0]);
+        var circlet=Gem(new("it_ruby_circlet",0,0,A:.4));
+        foreach(var move in new[]{hammer[2],sapphireSmash,banked}) {
+            var build=KitDps.Equip(hammer,move,false);
+            if(Math.Abs(Full([..build,specialOnly,circlet])-Full(build))>.001)
+                throw new Exception("Hammer copied hits gained Special-only damage "+move.Key);
+        }
         var opal=Gem(hammer[2] with {Key="mv_hammer_2_opal",B=4});
         var timer=new Attack("it_test",500,0,20000,Description:"Every [CD], deal [STR] damage.");
         if(Full([..KitDps.Equip(hammer,opal,false),timer])<=Full([..hammer,timer]))
