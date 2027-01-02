@@ -86,7 +86,7 @@ public unsafe partial class Mod {
         int restoredCount=0;
         for(int p=0;p<count;p++) {
             var (row,slot)=selectedBeforeResize[p];
-            if(row<PartyLayout.Current.Weapon(0) || row>=PartyLayout.Current.RowCount || (row-3)%PartyLayout.Current.Slots!=p) continue;
+            if(row<StoreRow || row>=PartyLayout.Current.RowCount || row==StoreRow && !shopOpen) continue;
             var input=(int)PlayerField(g,"inputP2I",p);
             if(input>=0 && PlayerField(g,"inputI2P",input)==p && FocusRegistered(g,inv,input,row,slot)) restoredCount++;
         }

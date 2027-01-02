@@ -222,6 +222,7 @@ public unsafe partial class Mod {
                 try { EnsurePlayerRows(game!,args.Self); } catch(Exception e) { StatWarning("player inventory rows",e); }
                 runInventory=args.Self;
                 try {
+                    FirePotions(game!,args.Self);
                     if(dirtyPotionRows!=0)ReflowPotions(game!,args.Self);
                     if(storeRoom && !rerollingShop)ReservePotions(game!,args.Self);
                 } catch(Exception e) { StatWarning("potion inventory",e); }

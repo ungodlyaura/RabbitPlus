@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../src/PotionDescription.cs" />
     <Compile Include="../src/EndlessRules.cs" />
     <Compile Include="../src/InputChoice.cs" />
     <Compile Include="../src/DiscordTransport.cs" />

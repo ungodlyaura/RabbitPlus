@@ -6,7 +6,7 @@ namespace RabbitSteel.ShopReroll;
 // Only managed values cross into the simulator. No game RNG, scripts or inventory writes.
 internal record Attack(string Key, double Damage, double Gcd, double Cd=0, int Hits=1,
     double Luck=0, double A=0, double B=0, double Duration=0, int Stock=1,
-    string Description="", double[]? Stats=null, double C=0, int ChargeType=1, double Status=0, int CdType=0,long Gold=0,double HiddenMs=0,double LevelFactor=1,double D=0) {
+    string Description="", double[]? Stats=null, double C=0, int ChargeType=1, double Status=0, int CdType=0,long Gold=0,double HiddenMs=0,double LevelFactor=1,double D=0,bool Permanent=false) {
     public bool Potion=>Key.StartsWith("pt_",StringComparison.Ordinal);
     public int Slot {
         get {
@@ -245,7 +245,7 @@ internal static partial class KitDps {
                 // Potion damage occurs once, at the indicated offset. Passive potions
                 // contribute through stats and must never fire as autonomous loot.
                 r.Trigger=-2;
-                if(x.Key is "pt_fire" or "pt_night") {
+                if(!x.Permanent && x.Key is ("pt_fire" or "pt_night")) {
                     r.Trigger=-1; r.Start=x.Cd; r.Opening=true;
                 }
                 continue;
@@ -385,10 +385,11 @@ internal static partial class KitDps {
         }
         // Resolve fixed cooldowns before reductions, then evaluate cooldown-dependent strength.
         foreach(var r in rules) {
+            int luckCopies=0;
             foreach(var x in kit) {
                 if(x.Key=="mv_pyro_1_garnet" && r.Cd>0 && !r.Item.Potion) r.Cd+=x.A;
                 if(x.Key=="pt_haste" && r.Gcd>0) r.Gcd=Math.Max(100,r.Gcd*(1-x.A));
-                if(x.Key=="pt_time" && (r==rules[2] || r==rules[3]) && r.Cd>0) r.Cd=Math.Max(100,r.Cd-x.A);
+                if(!x.Permanent && x.Key=="pt_time" && (r==rules[2] || r==rules[3]) && r.Cd>0) r.Cd=Math.Max(100,r.Cd-x.A);
                 if(x.Key=="pt_experiment") r.NoCrit=true;
                 if(x.Key=="it_kyou_no_omikuji") r.NoLuck=true;
                 if(x.Key=="it_queens_crown") r.BonusLuck+=(kit[0].Gold>=x.A?.10:0)+(kit[0].Gold>=x.B?.20:0);
@@ -406,8 +407,10 @@ internal static partial class KitDps {
                 if(x.Key=="it_greatsword_pendant" && r.Item.Slot<0 || r.Has("always deal critical damage") && r.Item.Key!="it_greatsword_pendant") r.ForceCrit=true;
                 if(x.Key=="it_hooked_staff" && r==rules[2]) r.CritBuff=true;
                 if(x.Key=="it_springloaded_scythe" && r==rules[0] || x.Key=="it_hidden_blade" && r==rules[1]) r.CritAfter=true;
-                if(x.Stats is {Length:>23} stats) r.BonusLuck+=stats[23];
+                if(x.Stats is {Length:>23} stats) r.BonusLuck+=x.Permanent && x.Key=="pt_luck"?.1*PotionRules.Next(luckCopies++):stats[23];
             }
+            if((r==rules[2] || r==rules[3]) && r.Cd>0)
+                r.Cd=Math.Max(100,r.Cd-1500*PotionRules.Total(kit.Count(x=>x.Permanent && x.Key=="pt_time")));
             if(r.ManualBlocked && !r.Automatic) r.Disabled=true;
             if(r.Item.Key=="mv_druid_2_emerald") r.Cd=r.Item.Cd;
             if(r.Item.Key=="mv_druid_3_ruby") { r.Start=r.Item.B; if(r.Start<=0) r.Disabled=true; }
@@ -1113,7 +1116,10 @@ internal static partial class KitDps {
             }
             return raw*(1+weights.Factor(i))*(r.Cd>0?1+cdWeight:1)/Math.Max(100,r.Gcd);
         }
+        double nightBonus=length>40000?PotionRules.Night(rules.Count(r=>r.Item.Permanent && r.Item.Key=="pt_night")):0;
+        double earlyDamage=-1;
         for(int step=0;time<length && step<length/5;step++) {
+            if(nightBonus>0 && time>=40000 && earlyDamage<0)earlyDamage=damage;
             if(snareEnd<=time) {
                 damage+=debuffFactor*rules[1].Item.Status*Crit(rules[1],false);
                 if(rules[1].Item.Key=="mv_sniper_1_emerald") {
@@ -1341,6 +1347,7 @@ internal static partial class KitDps {
             if(pendingInvulnerability>0) ApplyInvulnerability();
             chain=pick==previous?chain+1:1; previous=pick;
         }
+        if(earlyDamage>=0)damage+=(damage-earlyDamage)*nightBonus;
         return damage/(length/1000d);
     }
 }

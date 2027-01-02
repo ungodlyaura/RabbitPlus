@@ -30,6 +30,7 @@ public unsafe partial class Mod {
     }
 
     private void InitSupportDraw(IRNSReloaded g) {
+        InstallCardTimer(g);
         if (!g.addScriptHook("scr_stringsprite_load",LoadReportText,out reportTextHook) ||
             !g.addScriptHook("scr_victorydefeat_draw_char",DrawResults,out resultCardHook) ||
             !g.addScriptHook("scr_lang_draw_string",DrawResultText,out resultTextHook))
@@ -49,12 +50,12 @@ public unsafe partial class Mod {
 
     private RValue* DrawResults(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
         drawingResult=n==3?(int)a[0]->ToLong(-1):-1;
-        try { return resultCardHook!.OriginalFunction(s,o,r,n,a); }
+        try { return drawingResult>=0 && gameRef?.TryGetTarget(out var game)==true?RenderCard(game!,s,o,r,n,a):resultCardHook!.OriginalFunction(s,o,r,n,a); }
         finally { drawingResult=-1; }
     }
 
     private RValue* DrawResultText(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
-        if (n==9 && scoreRoom>=0 && SupportRound.Player(drawingResult) && a[2]->Type==RValueType.String &&
+        if (n==9 && SupportRound.Player(drawingResult) && a[2]->Type==RValueType.String &&
             gameRef?.TryGetTarget(out var g)==true) {
             var dps=Cell(g!.FindValue(s,"maxDpsStr"),drawingResult);
             if (dps!=null && dps->Type==RValueType.String && g.GetString(dps)==g.GetString(a[2]))
@@ -67,7 +68,7 @@ public unsafe partial class Mod {
         RValue* r,RValue** args,int index,int p,bool end) {
         RValue** copy=stackalloc RValue*[9];
         for(int i=0;i<9;i++) copy[i]=args[i];
-        RValue label=new();
+        RValue label=new(),y=new(),scale=new();
         try {
             var current=CurrentScore(p);
             if (current.Seconds<=0 && tracking) {
@@ -77,8 +78,16 @@ public unsafe partial class Mod {
             }
             if (args[index]->Type==RValueType.String) {
                 var original=g.GetString(args[index]);
-                var text=end?original.TrimEnd('\r','\n')+"\n"+SupportText.Lines(current,RunScore(p))
+                var text=end?original.TrimEnd('\r','\n')+(scoreRoom>=0?"\n"+SupportText.Lines(current,RunScore(p)):"")
                     :SupportText.Overhead(original,current,DamageLabel(g,s));
+                if(end) {
+                    text=System.Text.RegularExpressions.Regex.Replace(text,@"\b[0-9]{7,}\b",m=>SupportText.Compact(double.Parse(m.Value)));
+                    int lines=text.TrimEnd().Count(c=>c=='\n')+1;
+                    double size=Math.Min(.34,105.0/(lines*76));
+                    y=new RValue(args[1]->ToDouble()+14-lines*size*76);
+                    scale=new RValue(size);
+                    copy[1]=&y; copy[3]=copy[4]=&scale;
+                }
                 if (!scoreLabels.TryGetValue(text,out label)) scoreLabels[text]=label=new RValue(text);
                 copy[index]=&label;
             }

@@ -7,7 +7,7 @@ public unsafe partial class Mod {
     private bool modifiersStopped,assistedRun,lateParticipant;
     private bool NoUnlocks=>assistedRun || lateParticipant;
     private readonly Dictionary<int,(int Actor,int Target)> startingHealth=[];
-    private bool EasierRules=>settings.HostDebug || settings.StartSpeed<100 ||
+    private bool EasierRules=>!settings.ProtectionLimits || settings.HostDebug || settings.StartSpeed<100 ||
         defaultHearts>0 && settings.StartHearts>defaultHearts;
     private readonly HashSet<ulong> latePeers=[];
     private int restrictedPlayers,defaultHearts;
@@ -37,6 +37,7 @@ public unsafe partial class Mod {
         originalRate=0;appliedSpeed=100;
     }
     private void ResetModifiers(IRNSReloaded g,bool loopRestart) {
+        chestHealed=false;potionStart=-1;
         RestoreRate(g);
         startingHealth.Clear();heartOverride=false;skillChecks.Clear();nextModifierStep=nextSkillCheck=0;
         ResetLootClock();

@@ -43,7 +43,7 @@ public unsafe partial class Mod {
         });
         Watch(g,"scr_pattern_deal_damage_ally",(game,s,n,a)=>{
             if(loop>0 && n>=3 && a[2]->ToDouble()>0 && FieldInt(game,s,"teamId")==1) *a[2]=new RValue(2.0);
-            if(loop>0 && n>=3 && a[0]->ToLong(-1) is >=0 and <PartyLayout.MaxSlots and var slot &&
+            if(loop>0 && settings.ProtectionLimits && n>=3 && a[0]->ToLong(-1) is >=0 and <PartyLayout.MaxSlots and var slot &&
                 fatigue[slot].Vulnerable(Tick(game))) {
                 var target=Ally(game,(int)slot);
                 if(target!=null) Assign(game,target,"hitInvuln",new RValue(false));
@@ -72,14 +72,14 @@ public unsafe partial class Mod {
         });
         Watch(g,"scr_battlecontroller_start_round",(game,s,n,a)=>{
             limits.StartFight();
+            StartPotions(game);
             foreach(var f in fatigue) f.Reset();
             if(settings.Support) StartStats(game,s);
         });
 
-        Watch(g,"scr_battlecontroller_end_round",(game,s,n,a)=>FinishStats(game));
-        Watch(g,"scr_gamecontrol_do_gameover",(game,s,n,a)=>FinishStats(game));
+        Watch(g,"scr_battlecontroller_end_round",(game,s,n,a)=>{potionStart=-1;FinishStats(game);});
+        Watch(g,"scr_gamecontrol_do_gameover",(game,s,n,a)=>{potionStart=-1;FinishStats(game);});
         Watch(g,"scr_trigger_call",ObserveTrigger);
-        Watch(g,"scr_pattern_deal_damage_enemy_subtract",ObserveDamage);
 
         foreach(var name in new[]{"scrbp_invincibility_target","scrbp_invincibility","scrbp_run_cooldown",
             "tpat_hb_add_cooldown","tpat_hb_reset_cooldown","tpat_hb_run_cooldown","tpat_hb_run_cooldown_ext"})

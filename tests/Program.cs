@@ -1,4 +1,12 @@
 using RabbitSteel.ShopReroll;
+Check(PotionRules.Total(3)==1.75 && PotionRules.Next(3)==.125,"diminishing copies");
+Check(PotionRules.Description("pt_time",2,true).Contains("0.375s") && PotionRules.Description("pt_luck",2,true).Contains("2.5% luck"),"next copy tooltip");
+Check(PotionRules.Fire(6)==.35 && PotionRules.Fire(9)==.35 && PotionRules.Fire(3)==.25,"party fire");
+Check(PotionRules.Night(2)==.7 && PotionRules.Night(6)==1.05,"darkness cap");
+Check(SupportText.Compact(1050000)=="1.05 million","result abbreviation");
+Check(PotionDescription.TrimExpiry("Power.  Lasts until the next stage.")=="Power.","potion duration");
+Check(PotionDescription.TrimExpiry("Power.#Lasts until#next stage")=="Power.","wrapped duration");
+Check(PotionDescription.TrimExpiry("Heal.  Lasts until the next stage, or until healed.")=="Heal.  Lasts until healed.","heal charges");
 DiscordChecks.Run();
 var listing=new LobbyListing("1.0.8",5,12,false,true,true,0,Guid.NewGuid());
 Check(LobbyListing.Parse(listing.Encode())==listing && listing.Label(false).Contains("5/12 players  Lobby"),"public lobby");

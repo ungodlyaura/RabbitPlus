@@ -29,10 +29,20 @@ public unsafe partial class Mod {
         return ret;
     }
 
-    private static void RefreshStoreDisplay(IRNSReloaded game, CInstance* inventory) {
+    private void RefreshStoreDisplay(IRNSReloaded game, CInstance* inventory) {
+        int player=shopOpen && inventory==visibleShopInventory?LocalShopPlayer(game,inventory):-1;
+        int row=player>=0?(int)PlayerSelection(game,inventory,"highlightRow",player):-1;
+        int slot=row>=StoreRow?(int)PlayerSelection(game,inventory,"highlightSlot",player):-1;
         RefreshPartyDescriptions(game);
         game.ExecuteScript("scr_itemsys_update_selectable", inventory, inventory, [new RValue(false)]);
         game.ExecuteScript("scr_itemsys_update_highlightpoints", inventory, inventory, []);
+        if(slot>=0 && row<PartyLayout.Current.RowCount &&
+           (PlayerSelection(game,inventory,"highlightRow",player)!=row ||
+            PlayerSelection(game,inventory,"highlightSlot",player)!=slot)) {
+            int input=(int)PlayerField(game,"inputP2I",player);
+            if(input>=0 && PlayerField(game,"inputI2P",input)==player)
+                FocusRegistered(game,inventory,input,row,slot);
+        }
         game.ExecuteScript("scr_itemsys_update_info", inventory, inventory, []);
     }
 

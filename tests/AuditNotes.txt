@@ -281,11 +281,11 @@ it_sweet_taffy Opening strike, no crit, remaining fights unknown
 pt_special X damage stat
 pt_secondary S damage stat
 pt_primary P damage stat
-pt_luck Luck stat
-pt_time X and D CDs −A
+pt_luck Luck stat, halved per extra permanent copy
+pt_time Special and Defensive cooldown reduction, halved per extra permanent copy
 pt_haste Positive GCDs ×(1−A)
-pt_fire One strike after CD
-pt_night One all-target strike after CD
+pt_fire One strike after CD in classic rules. Permanent party max-HP damage excluded from fixed DPS
+pt_night One strike in classic rules. Permanent damage bonus applies after 40 seconds
 pt_experiment Disable crits. Other variance already omitted
 pt_charspeed Speed only
 pt_regen Healing only

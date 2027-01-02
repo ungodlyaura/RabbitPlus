@@ -39,7 +39,7 @@ public unsafe partial class Mod {
         return v==null?0:v->ToDouble();
     }
     private Attack? ReadAttack(IRNSReloaded g,int id,int rank) {
-        if(attackData.TryGetValue((id,rank),out var cached)) return cached;
+        if(attackData.TryGetValue((id,rank),out var cached) && (!cached.Potion || cached.Permanent==settings.LongPotions)) return cached;
         RValue* Table(string field)=>Cell(Cell(g.FindGlobalValue(field),id),rank);
         var keyCell=Cell(Table("itemData"),0);
         if(keyCell==null || keyCell->Type!=RValueType.String) return null;
@@ -54,7 +54,7 @@ public unsafe partial class Mod {
         return attackData[(id,rank)]=new Attack(key,Math.Max(0,Datum(hb,4)),Math.Max(0,Datum(cd,2)),
             Math.Max(0,Datum(cd,1)),Math.Clamp((int)Datum(hb,5),1,100),Datum(hb,11),
             Datum(hb,17),Datum(hb,18),Datum(hb,9),Math.Max(1,(int)Datum(cd,6)),
-            templates.GetValueOrDefault(key,""),stats,Datum(hb,19),(int)Datum(hb,10),Datum(hb,8),(int)Datum(cd,0),HiddenMs:Datum(cd,3),D:Datum(hb,20));
+            templates.GetValueOrDefault(key,""),stats,Datum(hb,19),(int)Datum(hb,10),Datum(hb,8),(int)Datum(cd,0),HiddenMs:Datum(cd,3),D:Datum(hb,20),Permanent:key.StartsWith("pt_") && settings.LongPotions);
     }
     private bool LoadKit(IRNSReloaded g,PlayerSnapshot snap,out Attack[] current,out List<string> keys) {
         current=[];
@@ -70,7 +70,7 @@ public unsafe partial class Mod {
                 return false;
             }
             kit.Add(skill);
-            keys.Add($"{item}.{lv}");
+            keys.Add($"{item}.{lv}"+(skill.Permanent?"p":""));
         }
         kit[0]=kit[0] with { Gold=Math.Max(0,snap.Gold) };
 
@@ -101,7 +101,7 @@ public unsafe partial class Mod {
         if(runInventory==null || s==null || id<0 || rank<0 || g.utils.GetNumPlayers()<1 ||
            g.ExecuteCodeFunction("instance_exists",[new RValue((double)runInventoryId)])?.ToBool()!=true) return "";
         var offer=ReadAttack(g,id,rank);
-        if(offer==null) return "";
+        if(offer==null || offer.Permanent && offer.Key=="pt_fire") return "";
         int p=LocalShopPlayer(g,runInventory);
         if(!coopLobby.IsReady && g.utils.GetNumPlayers()>1) {
             int who=FieldInt(g,s,offer.Slot>=0?"myPlayerId":"playerId");
@@ -121,16 +121,16 @@ public unsafe partial class Mod {
         var next=KitDps.Equip(current,offer,held);
         var party=PartyForPreview(g,p);
         Projection? Predict(string signature,Attack[] actions)=>predictions.Get(signature,actions,previewOptions,party:party);
-        string offerKey=$"{id}.{rank}";
+        string offerKey=$"{id}.{rank}"+(offer.Permanent?"p":"");
         bool ownSkill=offer.Slot>=0 && keys[offer.Slot]==offerKey;
         var before=Predict(string.Join(',',keys),current);
         if(offer.Slot>=0) keys[offer.Slot]=offerKey;
-        else if(!held) keys.Add($"{id}.{rank}");
+        else if(!held) keys.Add(offerKey);
         var signature=string.Join(',',keys);
         var after=Predict(signature,next);
         if(held) {
             // Compare against removing one copy, retaining the other stacks.
-            int slot=keys.LastIndexOf($"{id}.{rank}");
+            int slot=keys.LastIndexOf(offerKey);
             if(slot<4) return "";
             keys.RemoveAt(slot);
             before=Predict(string.Join(',',keys),current.Where((_,i)=>i!=slot).ToArray());
@@ -150,10 +150,10 @@ public unsafe partial class Mod {
     }
     private RValue* PreviewDescription(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
         var ret=previewHook!.OriginalFunction(s,o,r,n,a);
-        if(ret==null || ret->Type!=RValueType.String || n<2 || gameRef?.TryGetTarget(out var g)!=true) return ret;
+        if(ret==null || ret->Type!=RValueType.String || n<1 || gameRef?.TryGetTarget(out var g)!=true) return ret;
         try {
             PotionText(g!,ret,(int)a[0]->ToLong(-1));
-            if(!previewEnabled)return ret;
+            if(n<2 || !previewEnabled)return ret;
             string text=KitHint(g!,s,(int)a[0]->ToLong(-1),(int)a[1]->ToLong(-1));
             if(text.Length==0) return ret;
             // Let GameMaker concatenate so the localized text never passes through ANSI.

@@ -102,7 +102,7 @@ public unsafe partial class Mod {
                         if(!offer.Potion && offer.Slot<0) continue;
                         var next=KitDps.Equip(kit,offer.Slot==0?offer with {Gold=kit[0].Gold}:offer,false);
                         var signature=new List<string>(keys);
-                        string token=$"{id}.{rank}";
+                        string token=$"{id}.{rank}"+(offer.Permanent?"p":"");
                         if(offer.Slot<0) signature.Add(token);
                         else signature[offer.Slot]=token;
                         requested++;

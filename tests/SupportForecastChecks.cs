@@ -19,6 +19,10 @@ static class SupportForecastChecks {
         var spear=new Attack("it_brightstorm_spear",100,0,Luck:.3,Description:map["it_brightstorm_spear"]);
         var knife=spear with {Key="it_darkstorm_knife",Description=map["it_darkstorm_knife"]};
         var luckPotion=Potion("pt_luck",23,.1);
+        var diminishing=luckPotion with {Permanent=true};
+        Near(128.125,Sim(diminishing,diminishing),"two permanent luck potions");
+        Near(122.5,Sim(Potion("pt_fire",dmg:1000,delay:2000) with {Permanent=true}),"no old flat fire");
+        Near(122.5*(1+.4*80/120),Sim(Potion("pt_night",dmg:1000,delay:40000) with {Permanent=true}),"night after forty seconds");
         if(Sim(spear)<=145 || Sim(spear,luckPotion)<=Sim(spear)) throw new Exception("Spear rolls or luck");
         var foot=Potion("it_mimick_rabbitfoot",23,.15);
         Near(128.125,Sim(foot),"15% luck adds 7.5 points of crit");
@@ -61,6 +65,8 @@ static class SupportForecastChecks {
         Near(122.5+1225d/120,Sim(Potion("pt_fire",dmg:1000,delay:2000)),"one fire hit per fight");
         var specialKit=dummy.ToArray(); specialKit[2]=new("mv_test_2",100,0,3000);
         Near(122.5+80*122.5/120,KitDps.Estimate([..specialKit,Potion("pt_time",a:1500)]).Dps,"special reduction potion");
+        var quick=Potion("pt_time",a:1500) with {Permanent=true};
+        Near(122.5+160*122.5/120,KitDps.Estimate([..specialKit,quick,quick]).Dps,"two permanent quickening potions");
         Near(122.5+172*122.5/120,KitDps.Estimate([..specialKit,new Attack("it_firescale_corset",0,0,A:3000)]).Dps,"per-skill hidden delay independent of GCD");
         var multi=dummy.ToArray(); multi[0]=multi[0] with {Hits=3};
         Near(735,KitDps.Estimate([..multi,spear with {Luck=1}]).Dps,"spear once per damaging hit");

@@ -306,18 +306,18 @@ Regenerate from the repository root by setting RABBIT_DATA to the installed Data
 
 | Name and key | Personal DPS calculation and limits |
 |---|---|
-| Darkness Potion `pt_night` | One all-target strike after CD |
+| Darkness Potion `pt_night` | One strike in classic rules. Permanent damage bonus applies after 40 seconds |
 | Essence of Spell `pt_special` | X damage stat |
 | Essence of Steel `pt_shield` | Invulnerability duration only |
 | Essence of Strength `pt_primary` | P damage stat |
 | Essence of Wit `pt_secondary` | S damage stat |
 | Evasion Potion `pt_evade` | No incoming hits |
 | Experimental Potion `pt_experiment` | Disable crits. Other variance already omitted |
-| Fire Potion `pt_fire` | One strike after CD |
+| Fire Potion `pt_fire` | One strike after CD in classic rules. Permanent party max-HP damage excluded from fixed DPS |
 | Golden Potion `pt_gold` | No future gold credit |
 | Longarm Potion `pt_range` | No hit probability adjustment |
-| Luck Potion `pt_luck` | Luck stat |
-| Quickening Potion `pt_time` | X and D CDs −A |
+| Luck Potion `pt_luck` | Luck stat, halved per extra permanent copy |
+| Quickening Potion `pt_time` | Special and Defensive cooldown reduction, halved per extra permanent copy |
 | Regeneration Potion `pt_regen` | Healing only |
 | Swifthand Potion `pt_haste` | Positive GCDs ×(1−A) |
 | Vitality Potion `pt_maxhp` | HP only |

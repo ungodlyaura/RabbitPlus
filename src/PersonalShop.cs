@@ -48,19 +48,23 @@ public unsafe partial class Mod {
     }
 
     private static void ApplyPersonalStock(IRNSReloaded game, CInstance* inventory, ShopStock stock) {
-        for (var slot = 0; slot < stock.Items.Length; slot++)
-            game.ExecuteScript("scr_itemsys_delete_square_rowslot", inventory, inventory,
-                [new RValue((double)StoreRow), new RValue((double)slot)]);
-        // Fill the row first so the game assigns each offer its usual slot.
-        var filler = stock.Items.FirstOrDefault(item => item >= 0, -1);
-        if (filler >= 0) {
-            foreach (var item in stock.Items)
-                game.ExecuteScript("scr_itemsys_create_item", inventory, inventory,
-                    [new RValue((double)(item >= 0 ? item : filler)), new RValue(0.0), new RValue((double)StoreRow)]);
-            for (var slot = 0; slot < stock.Items.Length; slot++) {
-                if (stock.Items[slot] < 0)
-                    game.ExecuteScript("scr_itemsys_delete_square_rowslot", inventory, inventory,
-                        [new RValue((double)StoreRow), new RValue((double)slot)]);
+        // Repeated shelf packets and price-only updates must retain native square IDs.
+        bool replace=ReadShopOffers(game,inventory) is not {} visible || !visible.SequenceEqual(stock.Items);
+        if(replace) {
+            for (var slot = 0; slot < stock.Items.Length; slot++)
+                game.ExecuteScript("scr_itemsys_delete_square_rowslot", inventory, inventory,
+                    [new RValue((double)StoreRow), new RValue((double)slot)]);
+            // Fill the row first so the game assigns each offer its usual slot.
+            var filler = stock.Items.FirstOrDefault(item => item >= 0, -1);
+            if (filler >= 0) {
+                foreach (var item in stock.Items)
+                    game.ExecuteScript("scr_itemsys_create_item", inventory, inventory,
+                        [new RValue((double)(item >= 0 ? item : filler)), new RValue(0.0), new RValue((double)StoreRow)]);
+                for (var slot = 0; slot < stock.Items.Length; slot++) {
+                    if (stock.Items[slot] < 0)
+                        game.ExecuteScript("scr_itemsys_delete_square_rowslot", inventory, inventory,
+                            [new RValue((double)StoreRow), new RValue((double)slot)]);
+                }
             }
         }
 
@@ -72,7 +76,7 @@ public unsafe partial class Mod {
                     *array->Get(slot) = stock.Fields[field][slot];
             }
         }
-        game.ExecuteScript("scr_itemsys_setpos_store", inventory, inventory, []);
+        if(replace) game.ExecuteScript("scr_itemsys_setpos_store", inventory, inventory, []);
     }
 
     private static bool PotionSold(int slot,long buyers,int player) =>
@@ -94,10 +98,11 @@ public unsafe partial class Mod {
         for(int slot=FirstFreezable;slot<FirstUpgrade && slot<offers.Length;slot++) {
             long item=offers[slot];
             if(item<0 || PotionSold(slot,ReadUpgradeField(g,inv,"storeSlotOPCBin",slot),player)) continue;
-            int limit=PotionLimit(DebugKey(g,g.FindGlobalValue("itemData"),(int)item));
+            var key=DebugKey(g,g.FindGlobalValue("itemData"),(int)item);
+            int limit=PotionLimit(key);
             if(limit==0) continue;
             held??=ReadOfferRow(g,inv,PartyLayout.Current.Potion(player),allowEmpty:true);
-            if(held==null || held.Count(id=>id==item)<limit) continue;
+            if(held==null || (key=="pt_fire"?PartyFire(g,inv):held.Count(id=>id==item))<limit) continue;
             MarkPotionSold(g,inv,slot,player);
             JoinLog($"potion unavailable before pickup p={player} item={item} slot={slot} limit={limit}");
         }

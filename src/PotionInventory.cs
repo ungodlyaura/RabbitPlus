@@ -15,7 +15,7 @@ public unsafe partial class Mod {
         for(int p=0;p<players;p++)if((dirty&(1<<p))!=0)
             g.ExecuteScript("scr_itemsys_setpos_potion",inv,inv,[(double)p]);
     }
-    private static int PotionLimit(string key)=>key switch { "pt_evade"=>2,"pt_charspeed"=>3,_=>0 };
+    private int PotionLimit(string key)=>key switch { "pt_evade"=>2,"pt_fire" when settings.LongPotions=>6,"pt_night" when settings.LongPotions=>5,"pt_maxhp" when settings.LongPotions=>2,"pt_charspeed"=>3,_=>0 };
 
     private static void PotionCapacity(IRNSReloaded g,int next) {
         var cap=g.FindGlobalValue("potionSlotCount");

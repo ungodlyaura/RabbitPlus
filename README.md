@@ -23,7 +23,8 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 ### Loot & shops
 - **Shop reroll** — Refresh upgrades and potions for 15 gold, independently per player.
 - **Freezing** — Reserve one gem or unbought potion for the next shop, protected from rerolls. Buying it clears the freeze.
-- **Permanent potions** — Most last the entire run at double price with some exceptions.
+- **Permanent potions** — All except Golden cost twice as much and last the run. Quickening and Luck halve each successive bonus. Steel adds 0.5s per copy, Vitality caps at two and Regeneration adds one heart per copy when opening a chest.
+- **Fire and Darkness** — With permanent potions on, Fire deals up to 35% of enemy max HP across the party after 2s. Darkness boosts the holder’s damage after 40s, up to +105%.
 - **Potion stacking** — Matching potions share one icon with a count. No three-potion inventory limit. 
 - **Chest reroll** — Once per chest, with fresh choices for participating players.
 - **Expanded chests** — 10 random items in the first chest, five thereafter.
@@ -48,8 +49,8 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 - Random equipment from all loot pools, without rerolls.
 - Removed timed boss wipes.
 - Protection buffs limited to three blocked hits per fight.
-- Five seconds of invulnerability within seven seconds forces one second of vulnerability.
-- **Endless mode debuffs** — Toggle half gold, the protection limit and invulnerability fatigue together.
+- Five seconds of invulnerability within seven seconds forces one second of vulnerability. Taking damage restores normal hit protection.
+- **Endless mode debuffs** — Toggle half gold, the protection limit and invulnerability fatigue together. Turning them off disables achievements and unlocks. Enemy HP still quadruples.
 
 ### Statistics & calculations
 - **DPS calculator** — Estimated damage changes for loot, gems, skills and potions.
@@ -57,7 +58,7 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 - Configurable simulation duration, target count, defensive usage and ally contributions.
 - Character DPS displayed in inventory.
 - **Support statistics** — Assist DPS, cooldown reduction, GCD reduction and hits blocked.
-- Persistent round statistics and cumulative end-game results.
+- Persistent round statistics and cumulative end-game results with run number and stacked potions.
 
 ### Quality of life
 - **Continue Run** — Resume saved solo or multiplayer runs from safe checkpoints.

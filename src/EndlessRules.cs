@@ -66,14 +66,18 @@ internal static class EndlessRules {
 }
 internal sealed class FatigueWindow {
     private readonly Queue<(long Start,long End)> spans=new();
-    private long start=-1,last=-1,covered;
+    private long start=-1,last=-1,covered,recovery;
     public long Until {get;private set;}
-    public void Reset() { spans.Clear(); covered=Until=0; start=last=-1; }
+    public void Reset() { spans.Clear(); covered=Until=recovery=0; start=last=-1; }
     public bool Vulnerable(long now)=>now>=last && now<Until;
-    public void Hit(long now) { if(!Vulnerable(now)) Reset(); }
+    // Damage recovery supersedes fatigue. Do not strip the native grace period
+    // or count recovery frames toward a second fatigue window.
+    public void Hit(long now) { Reset(); last=now; recovery=now+3000; }
     public bool Update(long now,bool immune) {
         if(now<last) Reset();
         last=now;
+        if(now<recovery && immune) return false;
+        recovery=0;
         if(now<Until) return true;
         Until=0;
         long cutoff=now-7000;

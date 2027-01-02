@@ -166,6 +166,7 @@ public unsafe partial class Mod {
         if(gameRef?.TryGetTarget(out var tableGame)==true) ExpandLootTable(tableGame!,PartyLayout.Current.Slots);
         if(gameRef?.TryGetTarget(out var capacityGame)==true) ReserveLoot(capacityGame!,self);
         if (displayedPage==null && lootRoom) nativeChestOpen=true;
+        if(displayedPage==null && lootRoom && !rebuildingChest && gameRef?.TryGetTarget(out var healGame)==true)ChestHealing(healGame!,self);
         if(displayedPage==null && loop==0 && !rebuildingChest && gameRef?.TryGetTarget(out var opened)==true)
             history.OpenChest(CurrentShop(opened!));
         if (displayedPage==null && loop==0 && gameRef?.TryGetTarget(out var game) == true && game!.utils.GetNumPlayers() > 1)

@@ -12,29 +12,8 @@ public unsafe partial class Mod {
     private int originalChestClaims, alternateChestVoters;
     private bool rebuildingChest;
 
-    private IHook<ScriptDelegate>? canEditHook;
-    private RValue* CanEditInventory(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
-        var ret=canEditHook!.OriginalFunction(s,o,r,n,a);
-        if(ret==null || !ret->ToBool() || s==null || gameRef?.TryGetTarget(out var g)!=true) return ret;
-        int p=FieldInt(g!,s,"mouse_player");
-        if(!PartyLayout.Current.Contains(p)) return ret;
-        int row=(int)PlayerSelection(g!,s,"highlightRow",p);
-        // Other_11 calls this before sending a purchase to peers. Reject
-        // foreign inventory clicks here as well as at the pickup itself.
-        if(row>=3 && !PartyLayout.Current.CanEditRow(p,row)) *ret=new RValue(false);
-        if(row==StoreRow && storeRoom) {
-            int slot=(int)PlayerSelection(g!,s,"highlightSlot",p);
-            if(slot is >=FirstUpgrade and <=LastUpgrade) {
-                var wallet=GetShopGold(g!,p);
-                if(wallet==null || !PartyLayout.CanBuyGem(wallet->ToLong(-1),At(g!.FindValue(s,"storeSlotCost"),slot)))
-                    *ret=new RValue(false);
-            }
-        }
-        return ret;
-    }
-
     private void InitCoopChest(IRNSReloaded game) {
-        game.addScriptHook("scr_itemsys_can_edit",CanEditInventory,out canEditHook);
+        // Native can_edit also controls browsing. Validate ownership and payment only on pickup.
         coopChestSupported = game.addScriptHook("scr_itemsys_update_highlightpoints", UpdateChestHighlight, out chestHighlightHook) &&
             game.addScriptHook("scr_itemsys_pickup", AwardChestLoot, out chestPickupHook) &&
             game.addScriptHook("scr_itemlootroll_to_roll_step", StartChestRoll, out chestRollHook) &&

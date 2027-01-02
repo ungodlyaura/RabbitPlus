@@ -6,11 +6,17 @@ static class EndlessSyncChecks {
         Require(!exhausted.Update(0,true) && !exhausted.Update(2800,false) &&
             !exhausted.Update(4200,true) && exhausted.Update(6400,false),"threshold on immunity expiry");
         for(int tick=6400;tick<7400;tick++) {
-            if(tick==6500) exhausted.Hit(tick);
             Require(exhausted.Update(tick,tick%2==0) && exhausted.Vulnerable(tick) &&
-                exhausted.Until==7400,"full penalty despite hit and recast");
+                exhausted.Until==7400,"full penalty despite recast");
         }
         Require(!exhausted.Update(7400,true) && !exhausted.Vulnerable(7400),"exact fatigue expiry");
+        exhausted.Reset();
+        exhausted.Update(0,true);
+        Require(exhausted.Update(5000,true),"initial fatigue");
+        exhausted.Hit(5100);
+        Require(!exhausted.Vulnerable(5100) && !exhausted.Update(5110,true) &&
+            !exhausted.Update(8100,true) && !exhausted.Update(13099,true) &&
+            exhausted.Update(13100,true),"native recovery survives fatigue and consumes no budget");
         Require(EndlessRules.DeadlineAttack("bp_rabbit_queen1_enrage") &&
             EndlessRules.DeadlineAttack("bp_enrage_star") && EndlessRules.DeadlineAttack("bp_enrage") &&
             !EndlessRules.DeadlineAttack("bp_rabbit_queen1_pt9") &&

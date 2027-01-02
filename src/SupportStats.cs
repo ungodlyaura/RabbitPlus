@@ -215,11 +215,15 @@ internal static class SupportText {
         return extra.Length==0?text:text+"\n"+extra;
     }
 
+    internal static string Compact(double x) {
+        var (scale,suffix)=x switch { >=1e12=>(1e12," trillion"),>=1e9=>(1e9," billion"),>=1e6=>(1e6," million"),_=>(1d,"") };
+        return (x/scale).ToString(scale==1?"0":"0.##",System.Globalization.CultureInfo.InvariantCulture)+suffix;
+    }
     public static string Lines(Contribution current,Contribution? run=null) {
         var lines=new List<string>();
         void Add(Contribution stats,string prefix) {
             var dps=stats.Seconds>0?Math.Round(stats.Assist/stats.Seconds,MidpointRounding.AwayFromZero):0;
-            if (dps>0) lines.Add($"{prefix}assist dps {dps:0}{(stats.Haste?"+":"")}");
+            if (dps>0) lines.Add($"{prefix}assist dps {Compact(dps)}{(stats.Haste?"+":"")}");
             var seconds=Math.Round(stats.Reduced,2,MidpointRounding.AwayFromZero);
             if (seconds>0) lines.Add(FormattableString.Invariant($"{prefix}cooldown reduction {seconds:0.##}s"));
             if (stats.Gcd>=.005) lines.Add(FormattableString.Invariant($"{prefix}gcd reduction ~{stats.Gcd:0.##}s"));
@@ -227,8 +231,8 @@ internal static class SupportText {
         }
         Add(current,"");
         if (run is {} total) {
-            if (total.Damage>=.5) lines.Add($"total damage {total.Damage:0}");
-            if (total.Dps>=.5) lines.Add($"average dps {total.Dps:0}");
+            if (total.Damage>=.5) lines.Add($"total damage {Compact(total.Damage)}");
+            if (total.Dps>=.5) lines.Add($"average dps {Compact(total.Dps)}");
             Add(total,"run ");
         }
         return string.Join("\n",lines);
