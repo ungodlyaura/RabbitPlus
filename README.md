@@ -33,6 +33,7 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 
 ### Multiplayer
 - **Expanded lobbies** — Choose 1–4 players or Unlimited (up to 12 on the current game build), with HUD and enemy health scaling.
+- **Public lobby browser** — See the Rabbit+ version, player count, run status, join options and Endless loop. Rejoin labels use this device’s play history.
 - **Late joining** — Spectate ongoing battles, then choose from unclaimed loot or receive random items for missed chests.
 - **Reconnecting** — Restore character, equipment, progression and shop state.
 - **Teammate transparency** — Toggle with H or L3. Adjust opacity in **Options → Faded Allies**.
@@ -75,7 +76,7 @@ With RNSReloaded installed, download the [Rabbit+ ZIP](https://github.com/ungodl
 
 ## Controls
 
-Use the **Rabbit+ gear above the training dummy** to view lobby settings. The host can set starting hearts (difficulty default or 1–10), game speed (50–200% in 10% steps), loot timers and other rules, or select **Restore Defaults**. **DPS and support stats** also controls access to the calculator menu.
+Use the **Rabbit+ gear above the training dummy** to view lobby settings. Guests can see changes as the host makes them. Only the host can set starting hearts (difficulty default or 1–10), game speed (50–200% in 10% steps), loot timers and other rules, or select **Restore Defaults**. **DPS and support stats** also controls access to the calculator menu.
 
 The station shows whether achievements are enabled. Extra starting hearts, slower game speed or debug mode disable achievements and unlocks and damage the no-hit accessory. Joining late or reconnecting applies these restrictions only to the joining player.
 

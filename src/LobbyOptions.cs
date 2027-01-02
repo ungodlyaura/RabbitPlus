@@ -8,6 +8,7 @@ public unsafe partial class Mod {
     private int LobbyLimit=>settings.LobbySize is >=1 and <=4?settings.LobbySize:PartyLayout.Current.Slots;
     private uint? localRules;
     private void InitLobbyOptions(IRNSReloaded g) {
+        InitListings(g);
         if(!g.addScriptHook("scr_runmenu_make_selector",MakeOptionSelector,out makeSelector) ||
             !g.addScriptHook("scr_questcontroller_spawn_trinket_npc",SpawnStation,out spawnStation))JoinLog("station hooks unavailable");
         if(!g.addScriptHook("scr_runmenu_lobbysettings_playernum",ChangeCapacity,out changeLimit) ||
@@ -49,6 +50,7 @@ public unsafe partial class Mod {
         if(!steamClient || steamHost)return;
         localRules??=LobbyRules.Pack(settings);
         ApplyRules(rules);
+        if(gameRef?.TryGetTarget(out var g)==true) RefreshGuestRows(g!);
         JoinLog($"received host rules={rules:X}");
     }
     private void ApplyRules(uint rules) {
@@ -60,6 +62,7 @@ public unsafe partial class Mod {
     private void RestoreLocalRules() {
         if(localRules is {} saved)ApplyRules(saved);
         localRules=null;
+        guestValues.Clear();
         stationId=-1;stationRequest.Clear();
     }
 }

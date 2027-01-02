@@ -19,7 +19,12 @@ public unsafe partial class Mod {
             var ret=input!.OriginalFunction(s,o,r,n,a);
             if(ret==null || !ret->ToBool() || s==null || n!=3) return ret;
             if(s->ID==stationId && a[0]->ToLong(-1)==16 && a[1]->ToLong(-1)==0) {
-                if(!previewMenu && !debugOpen && Number(g,"uiState")==3)stationRequest.Arm(stationPause,1,Environment.TickCount64);
+                int player=(int)a[2]->ToLong(-1);
+                if(!previewMenu && !debugOpen && Number(g,"uiState")==3 &&
+                   (!(steamHost || steamClient) || IsPlayerOwnedByClient(g,s,Number(g,"clientOwnId"),player))) {
+                    stationRequest.Arm(stationPause,1,Environment.TickCount64);
+                    JoinLog($"settings requested player={player} guest={steamClient || clientController}");
+                }
                 *ret=new RValue(false);return ret;
             }
             // scr_input_check_p(action, mode, player). Only filter held skill

@@ -45,14 +45,20 @@ public unsafe partial class Mod {
     // focus and interaction are handled by the same NPC as the original.
     private RValue* SpawnStation(CInstance* s,CInstance* o,RValue* r,int n,RValue** a) {
         var ret=spawnStation!.OriginalFunction(s,o,r,n,a);
-        if(n!=2 || gameRef?.TryGetTarget(out var g)!=true || CurrentShop(g!)!=1 ||
-            pauseInputHook==null || midrunMenuHook==null || makeSelector==null) return ret;
+        if(n==2 && gameRef?.TryGetTarget(out var g)==true) EnsureStation(g!,s,o);
+        return ret;
+    }
+    private long retryStation;
+    private void EnsureStation(IRNSReloaded g,CInstance* s,CInstance* o) {
+        if(stationId>=0 || spawningStation || spawnStation==null || pauseInputHook==null ||
+           midrunMenuHook==null || CurrentShop(g)!=1 || Environment.TickCount64<retryStation) return;
+        retryStation=Environment.TickCount64+1000;
         RValue x=new(960.0),y=new(222.0),extra=new();
         RValue** pos=stackalloc RValue*[2]{&x,&y};
         spawningStation=true;
         try { spawnStation.OriginalFunction(s,o,&extra,2,pos); }
         finally { spawningStation=false; }
-        return ret;
+        JoinLog($"lobby station id={stationId} guest={steamClient || clientController}");
     }
 
     private void StationDraw(IRNSReloaded g,CInstance* s) {
@@ -125,8 +131,32 @@ public unsafe partial class Mod {
         JoinLog($"host rule {LobbyRules.Labels[index]}={choice}");
     }
 
+    // Unavailable native selectors can be hidden by the menu. Build no
+    // selectors at all for guests, just labels and live values.
+    private readonly Dictionary<int,RValue> guestValues=[];
+    private RValue GuestText(IRNSReloaded g,CInstance* s,string key,string text,double x,double y,int align) {
+        g.ExecuteScript("scr_runmenu_make_text",s,s,[new RValue(key),new RValue(text),x,y]);
+        var instance=g.FindValue(s,"lastInst");
+        if(instance==null) return new RValue(-1.0);
+        var id=*instance;
+        g.ExecuteCodeFunction("variable_instance_set",[id,new RValue("textAlign"),(double)align]);
+        g.ExecuteCodeFunction("variable_instance_set",[id,new RValue("textScX"),0.80]);
+        g.ExecuteCodeFunction("variable_instance_set",[id,new RValue("textScY"),0.80]);
+        return id;
+    }
+    private void RefreshGuestRows(IRNSReloaded g) {
+        if(guestValues.Count==0) return;
+        foreach(var (i,id) in guestValues) {
+            if(g.ExecuteCodeFunction("instance_exists",[id])?.ToBool()!=true) continue;
+            g.ExecuteCodeFunction("variable_instance_set",[id,new RValue("text"),new RValue(LobbyRules.Value(settings,i))]);
+        }
+        if(g.ExecuteCodeFunction("instance_exists",[eligibilityLabel])?.ToBool()==true)
+            g.ExecuteCodeFunction("variable_instance_set",[eligibilityLabel,new RValue("text"),new RValue(EligibilityText())]);
+    }
+
     private void OpenStationMenu(IRNSReloaded g,CInstance* s) {
         ruleSelectors.Clear();
+        guestValues.Clear();
         bool guest=steamClient || clientController;
         JoinLog($"native lobby settings guest={guest}");
         g.ExecuteScript("scr_runmenu_set_bg_alpha",s,s,[0.85]);
@@ -136,11 +166,14 @@ public unsafe partial class Mod {
         lastEligibility=NoUnlocks || EasierRules;
         var label=g.FindValue(s,"lastInst");
         eligibilityLabel=label!=null?*label:new RValue(-1.0);
-        int[] order=[0,1,7,2,6,5,8,14,16,3,4,17,18,9,10,12,13];
-        for(int row=0;row<order.Length;row++) {
-            int i=order[row];
-            MakeRule(g,s,i,"rp_rule"+i,LobbyRules.Labels[i].ToUpperInvariant(),row<9?-432:432,-343+row%9*75,770,
-                LobbyRules.Index(settings,i),LobbyRules.Values(i));
+        for(int row=0;row<LobbyRules.Order.Length;row++) {
+            int i=LobbyRules.Order[row];
+            double x=row<9?-432:432,y=-343+row%9*75;
+            string name=LobbyRules.Labels[i].ToUpperInvariant();
+            if(guest) {
+                GuestText(g,s,"rp_label"+i,name,x-365,y,0);
+                guestValues[i]=GuestText(g,s,"rp_value"+i,LobbyRules.Value(settings,i),x+365,y,2);
+            } else MakeRule(g,s,i,"rp_rule"+i,name,x,y,770,LobbyRules.Index(settings,i),LobbyRules.Values(i));
         }
         defaultsButton=-1;
         if(!guest)StationButton(g,s,true,-432);

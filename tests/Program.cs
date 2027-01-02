@@ -1,5 +1,23 @@
 using RabbitSteel.ShopReroll;
 DiscordChecks.Run();
+var listing=new LobbyListing("1.0.8",5,12,false,true,true,0,Guid.NewGuid());
+Check(LobbyListing.Parse(listing.Encode())==listing && listing.Label(false).Contains("5/12 players  Lobby"),"public lobby");
+var ongoing=listing with {Running=true};
+Check(ongoing.Label(false).Contains("Late join") && ongoing.Label(true).Contains("Rejoin"),"late versus returning");
+var endless=ongoing with {Loop=3,Late=false};
+Check(endless.Label(true).Contains("Endless loop 3  Rejoin") && endless.Label(false).Contains("Rejoin only"),"endless reconnect only");
+Check((ongoing with {Players=12}).Label(true).EndsWith("Full") &&
+    (ongoing with {Reconnect=false}).Label(true).EndsWith("Closed"),"access restrictions");
+Check(LobbyListing.Parse(null)==null && LobbyListing.Parse((listing with {Capacity=0}).Encode())==null &&
+    LobbyListing.Parse((listing with {Build="abc#"}).Encode())==null && LobbyListing.Parse("random")==null,"ignore unrecognized listings");
+Check(LobbyRules.Order.Distinct().Count()==17,"all guest settings");
+var hostRules=new Settings {StartSpeed=150,StartHearts=8,PickSeconds=25,Join=true,Reconnect=false,HostDebug=true};
+var guestRules=new Settings();
+LobbyRules.Apply(guestRules,LobbyRules.Pack(hostRules));
+foreach(int index in LobbyRules.Order)
+    Check(LobbyRules.Value(hostRules,index)==LobbyRules.Value(guestRules,index),"guest rule value "+index);
+Check(LobbyRules.Value(guestRules,LobbyRules.Speed)=="150%" && LobbyRules.Value(guestRules,4)=="OFF","guest display values");
+Console.WriteLine("Passed public listings and guest settings checks.");
 var wireRules=new byte[CoopHeartbeat.LobbySize];
 var localOptions=new Settings {TeammateOpacity=75,DiscordJoin=false,NormalizeInput=true};
 Check(localOptions.LobbySize==0 && localOptions.LongPotions && !localOptions.HostDebug,"lobby defaults");

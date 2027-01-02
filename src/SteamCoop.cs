@@ -158,7 +158,13 @@ public unsafe partial class Mod {
                     JoinLog($"battle created notch={CurrentShop(game!)}");
                 }
                 return;
+            case "gml_Object_obj_notchExStart_Step_0":
+                // The accessory NPC can be absent on a guest's local save.
+                if(stationId<0 && FieldInt(game!,args.Self,"hasTrainingDummy")==1)
+                    EnsureStation(game!,args.Self,args.Self);
+                return;
             case "gml_Object_obj_notchExStart_CleanUp_0":
+                guestValues.Clear(); retryStation=0;
                 stationId=-1;stationRequest.Clear();
                 if (joinHooks && (hostController || clientController)) {
                     inRun=true;
@@ -244,16 +250,19 @@ public unsafe partial class Mod {
                 coopLobby.Update(game!, args.Self, isHost: true, (sender, message) => HandleCoopShopMessage(game!, sender, message));
                 ResolveVote(game!,args.Self);
                 JoinStep(game!,args.Self,true);
+                UpdateListing(game!,args.Self,true);
                 break;
             case "gml_Object_obj_netLobbyClientController_Step_0":
                 steamClient=true;
                 MaintainCapacity(game!,args.Self,false);
                 coopLobby.Update(game!, args.Self, isHost: false, (sender, message) => HandleCoopShopMessage(game!, sender, message));
                 JoinStep(game!,args.Self,false);
+                UpdateListing(game!,args.Self,false);
                 break;
             case "gml_Object_obj_netLobbyHostController_CleanUp_0":
             case "gml_Object_obj_netLobbyClientController_CleanUp_0":
                 steamHost=steamClient=false; checkedLobby=0; checkCapacity=0;
+                listingLobby=0; lastPublished=null; nextListing=0;
                 if(onlineVote) voting=false;
                 if (joinHooks) {
                     stagedStock.Clear();
@@ -586,6 +595,7 @@ internal sealed unsafe class SteamCoopLobby {
 
     [DllImport("steam_api64.dll", EntryPoint = "SteamAPI_SteamUser_v023", CallingConvention = CallingConvention.Cdecl)]
     private static extern nint SteamUser();
+    internal static ulong Account() { var user=SteamUser(); return user==0?0:GetSteamId(user); }
 
     [DllImport("steam_api64.dll", EntryPoint="SteamAPI_ISteamNetworking_CloseP2PSessionWithUser",CallingConvention=CallingConvention.Cdecl)]
     [return: MarshalAs(UnmanagedType.I1)]

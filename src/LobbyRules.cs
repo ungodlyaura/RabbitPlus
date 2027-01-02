@@ -9,6 +9,8 @@ internal static class LobbyRules {
         "Unlimited equipment","Endless mode","Endless mode debuffs","",
         "DPS and support stats","Host debug menu","Missed loot","",
         "Loot timer","Game speed","Starting HP"];
+    internal static readonly int[] Order=[0,1,7,2,6,5,8,14,16,3,4,17,18,9,10,12,13];
+    internal static string Value(Settings settings,int index)=>Values(index)[Index(settings,index)];
     internal const int Timer=16,Speed=17,Hearts=18,Opacity=19;
     internal static readonly int[] Seconds=[-1,0,5,10,15,20,25,30];
     internal static readonly int[] Speeds=Enumerable.Range(5,16).Select(i=>10*i).ToArray();

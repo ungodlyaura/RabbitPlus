@@ -12,6 +12,7 @@
     <Compile Include="../src/SkinColors.cs" />
     <Compile Include="../src/RosterRules.cs" />
     <Compile Include="../src/PartyLayout.cs" />
+    <Compile Include="../src/LobbyListing.cs" />
     <Compile Include="../src/RunHistory.cs" />
     <Compile Include="../src/LootRerollOffers.cs" />
     <Compile Include="../src/SupportStats.cs" />
